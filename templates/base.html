@@ -23,32 +23,31 @@
             {% with current=request.resolver_match.url_name %}
             <nav class="site-nav" aria-label="Navigasi utama">
                 <a href="{% url 'main:show_main' %}"
-                class="site-nav__link{% if current == 'show_main' %} is-active{% endif %}">Profile</a>
+                class="site-nav__link{% if current == 'show_main' or current == 'create_skill' or current == 'update_skill' or current == 'update_cv' %} is-active{% endif %}">Profile</a>
                 <a href="{% url 'main:show_experience' %}"
                 class="site-nav__link{% if current == 'show_experience' or current == 'create_experience' or current == 'update_experience' %} is-active{% endif %}">Experience</a>
                 <a href="{% url 'main:show_projects' %}"
-                class="site-nav__link{% if current == 'show_projects' or current == 'create_project' or current == 'update_project' %} is-active{% endif %}">Projects</a>
+                class="site-nav__link{% if current == 'show_projects' or current == 'create_project' or current == 'update_project' %} is-active{% endif %}">Project</a>
             </nav>
             {% endwith %}
 
+            {# Pengunjung biasa tidak melihat apa pun di sini. Menu hanya muncul saat admin mode (superuser login). #}
+            {% if user.is_superuser %}
             <div class="site-auth">
-                {% if user.is_authenticated %}
-                    <details class="user-menu">
-                        <summary class="user-menu__trigger">
-                            <span>{{ user.username }}</span>
-                            <span class="user-menu__dot" aria-hidden="true"></span>
-                        </summary>
-                        <div class="user-menu__panel">
-                            <a href="{% url 'main:logout' %}" class="user-menu__logout">
-                                Logout <span aria-hidden="true">→</span>
-                            </a>
-                        </div>
-                    </details>
-                {% else %}
-                    <a href="{% url 'main:login' %}" class="nav-btn nav-btn--outline">Login</a>
-                    <a href="{% url 'main:register' %}" class="nav-btn nav-btn--solid">Register</a>
-                {% endif %}
+                <details class="user-menu">
+                    <summary class="user-menu__trigger">
+                        <span>Admin mode</span>
+                    </summary>
+                    <div class="user-menu__panel">
+                        <a href="{% url 'main:update_cv' %}" class="user-menu__logout">Edit link CV</a>
+                        <form method="post" action="{% url 'main:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="user-menu__logout">Logout <span aria-hidden="true">→</span></button>
+                        </form>
+                    </div>
+                </details>
             </div>
+            {% endif %}
         </div>
     </header>
 
@@ -64,12 +63,10 @@
 
     <footer class="site-footer">
         <div class="container">
-            <p>&copy; {% now "Y" %} {{ name }}. Fakultas Ilmu Komputer, Universitas Indonesia.</p>
+            <p>&copy; {% now "Y" %} {{ name }}.</p>
         </div>
     </footer>
 
-    {% include 'components/toast.html' %}
-    
     <script>
         const box = document.getElementById("messages");
         if (box) {
@@ -89,6 +86,5 @@
             });
         }
     </script>
-    
 </body>
 </html>

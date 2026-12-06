@@ -7,304 +7,55 @@
         <section class="experience-section" id="experience">
             <div class="container">
                 <div class="project-header">
-                    <div>
-                        <p class="section-kicker">Perjalanan saya sejauh ini</p>
-                        <h1>Experience</h1>
-                    </div>
+                    <h1>Experience</h1>
                     {% if user.is_superuser %}
-                        <button type="button"
-                                id="add-experience-button"
-                                class="button project-add-button">
+                        <a href="{% url 'main:create_experience' %}" class="button project-add-button">
                             <span aria-hidden="true">+</span>
                             Tambah Pengalaman
-                        </button>
+                        </a>
                     {% endif %}
                 </div>
+                <p class="page-intro">Where I’ve worked, researched, and volunteered so far.</p>
 
-                <form id="experience-search-form" class="project-search">
-                    <input type="search"
-                           id="search-input"
-                           name="title"
-                           value="{{ title_query }}"
-                           placeholder="Cari berdasarkan judul pengalaman"
-                           class="project-search__input"
-                           aria-label="Cari berdasarkan judul pengalaman">
-                    <button type="submit" class="button">Cari</button>
-                </form>
+                <div class="project-grid">
+                    {% for experience in experiences %}
+                        <article class="project-tile">
+                            <div class="project-tile__media">
+                                {% if experience.thumbnail %}
+                                    <img src="{{ experience.thumbnail }}" alt="{{ experience.title }}" class="project-tile__img">
+                                {% endif %}
+                            </div>
 
-                <div id="loading" class="empty-state hide"><p>Memuat pengalaman...</p></div>
-                <div id="error" class="empty-state hide"><p>Gagal memuat data pengalaman. Silakan coba lagi.</p></div>
-                <div id="empty" class="empty-state hide"><p>Belum ada pengalaman yang ditambahkan atau ditemukan.</p></div>
+                            <div class="project-tile__body">
+                                <h2 class="project-tile__title">{{ experience.title }}</h2>
+                                <p class="project-tile__date">
+                                    {{ experience.started_at|date:"M Y" }} –
+                                    {% if experience.ended_at %}{{ experience.ended_at|date:"M Y" }}{% else %}present{% endif %}
+                                </p>
+                                <div class="tool-chips">
+                                    <span class="tool-chip">{{ experience.get_category_display }}</span>
+                                </div>
+                                <p class="project-tile__desc">{{ experience.description }}</p>
+                            </div>
 
-                <div id="grid" class="experience-grid hide"></div>
+                            {% if user.is_superuser %}
+                                <div class="project-tile__actions">
+                                    <div class="project-tile__admin">
+                                        <a href="{% url 'main:update_experience' experience.id %}" class="button project-tile__edit">Edit</a>
+                                        <form method="post" action="{% url 'main:delete_experience' experience.id %}"
+                                              onsubmit="return confirm('Hapus pengalaman ini?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="button project-tile__delete">Hapus</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </article>
+                    {% empty %}
+                        <p class="empty-state">Belum ada pengalaman yang ditambahkan.</p>
+                    {% endfor %}
+                </div>
             </div>
         </section>
     </main>
-
-    {# Modal dipakai untuk tambah (pemilik) dan edit (Editor + pemilik) #}
-    {% if user.is_superuser or user|has_group:'Editor' %}
-        {% include "components/experience_form_modal.html" %}
-    {% endif %}
-
-    {# Menyetel cookie csrftoken untuk semua pengguna login (dibutuhkan untuk star) #}
-    {% csrf_token %}
-    <script>
-    const EXPERIENCE_LIST_ENDPOINT = "{% url 'api:experience-list' %}";
-    const EXPERIENCE_DETAIL_ENDPOINT = "{% url 'api:experience-detail' '00000000-0000-0000-0000-000000000000' %}";
-    const EXPERIENCE_STAR_ENDPOINT = "{% url 'api:experience-star' '00000000-0000-0000-0000-000000000000' %}";
-    const ID_PLACEHOLDER = '00000000-0000-0000-0000-000000000000';
-    const IS_SUPERUSER = "{{ user.is_superuser|yesno:'true,false' }}" === "true";
-    const IS_AUTHENTICATED = "{{ user.is_authenticated|yesno:'true,false' }}" === "true";
-    const IS_EDITOR = "{{ user|has_group:'Editor'|yesno:'true,false' }}" === "true";
-    const SEARCH_DEBOUNCE_DELAY = 300;
-
-    const loadingState = document.getElementById('loading');
-    const errorState = document.getElementById('error');
-    const emptyState = document.getElementById('empty');
-    const gridContainer = document.getElementById('grid');
-    const searchForm = document.getElementById('experience-search-form');
-    const searchInput = document.getElementById('search-input');
-    const experienceForm = document.getElementById('experience-form');
-    const experienceModal = document.getElementById('add-experience-modal');
-    const addButton = document.getElementById('add-experience-button');
-
-    const experienceCache = new Map();
-    let editingExperienceId = null;
-    let experienceAbortController;
-    let searchDebounceTimer;
-
-    function getCookie(name) {
-        const prefix = `${name}=`;
-        const cookie = document.cookie.split(';').map(value => value.trim())
-            .find(value => value.startsWith(prefix));
-        return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : null;
-    }
-
-    // Mengubah karakter khusus HTML menjadi entity
-    function escapeHtml(value) {
-        return String(value ?? '')
-            .replaceAll('&', '&amp;')
-            .replaceAll('<', '&lt;')
-            .replaceAll('>', '&gt;')
-            .replaceAll('"', '&quot;')
-            .replaceAll("'", '&#39;');
-    }
-
-    function experienceEndpoint(pattern, id) {
-        return pattern.replace(ID_PLACEHOLDER, encodeURIComponent(id));
-    }
-
-    function displayPageSection({ showLoading = false, showError = false, showEmpty = false, showGrid = false }) {
-        loadingState.classList.toggle('hide', !showLoading);
-        errorState.classList.toggle('hide', !showError);
-        emptyState.classList.toggle('hide', !showEmpty);
-        gridContainer.classList.toggle('hide', !showGrid);
-    }
-
-    function buildExperienceCardElement(experience) {
-        const articleElement = document.createElement('article');
-        articleElement.className = 'experience-card';
-
-        const thumbHtml = experience.thumbnail
-            ? `<img src="${escapeHtml(experience.thumbnail)}" alt="Photo of ${escapeHtml(experience.title)}">`
-            : '';
-
-        const statusText = experience.is_ongoing ? 'Sedang berlangsung' : 'Selesai';
-
-        const editHtml = (IS_SUPERUSER || IS_EDITOR)
-            ? `<button type="button" class="button button-secondary"
-                    data-action="edit" data-id="${escapeHtml(experience.id)}">Edit</button>`
-            : '';
-
-        const deleteHtml = IS_SUPERUSER
-            ? `<button type="button" class="button button-danger"
-                    data-action="delete" data-id="${escapeHtml(experience.id)}">Hapus</button>`
-            : '';
-
-        articleElement.innerHTML = `
-            <div class="experience-thumb">${thumbHtml}</div>
-            <div class="experience-details">
-                <span class="experience-category">${escapeHtml(experience.category_display)}</span>
-                <h2>${escapeHtml(experience.title)}</h2>
-                <p class="experience-description">${escapeHtml(experience.description)}</p>
-                <p class="experience-status">${escapeHtml(statusText)}</p>
-                <div class="project-card-actions">
-                    ${starHtml}
-                    ${editHtml}
-                    ${deleteHtml}
-                </div>
-            </div>
-        `;
-        return articleElement;
-    }
-
-    async function fetchExperiences(searchQuery = '') {
-        if (experienceAbortController) experienceAbortController.abort();
-        experienceAbortController = new AbortController();
-
-        try {
-            displayPageSection({ showLoading: true });
-
-            const url = new URL(EXPERIENCE_LIST_ENDPOINT, window.location.origin);
-            if (searchQuery) url.searchParams.set('title', searchQuery);
-
-            const response = await fetch(url, {
-                headers: { Accept: 'application/json' },
-                signal: experienceAbortController.signal,
-            });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-            const experiences = await response.json();
-            experienceCache.clear();
-            experiences.forEach(item => experienceCache.set(item.id, item));
-
-            gridContainer.replaceChildren(...experiences.map(buildExperienceCardElement));
-            displayPageSection({
-                showGrid: experiences.length > 0,
-                showEmpty: experiences.length === 0,
-            });
-        } catch (error) {
-            if (error.name === 'AbortError') return;
-            console.error('Error loading experiences:', error);
-            displayPageSection({ showError: true });
-        }
-    }
-
-    // Pesan 400 (per field) dan 403 ({detail: ...}) dari DRF digabung jadi satu teks.
-    function apiErrorMessage(data, status) {
-        const parts = Object.entries(data).flatMap(([key, value]) => {
-            const messages = Array.isArray(value) ? value : [value];
-            return messages
-                .filter(message => typeof message === 'string')
-                .map(message => (key === 'detail' || key === 'non_field_errors')
-                    ? message : `${key}: ${message}`);
-        });
-        return parts.join(' ') || `Request failed (HTTP ${status}).`;
-    }
-
-    async function writeExperience(url, method, payload) {
-        const response = await fetch(url, {
-            method,
-            credentials: 'same-origin',
-            headers: {
-                Accept: 'application/json',
-                'Content-Type': 'application/json',
-                'X-CSRFToken': getCookie('csrftoken'),
-            },
-            body: payload === undefined ? undefined : JSON.stringify(payload),
-        });
-        if (response.status === 204) return null;
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(apiErrorMessage(data, response.status));
-        return data;
-    }
-
-    function openExperienceModal(experience = null) {
-        editingExperienceId = experience ? experience.id : null;
-        experienceForm.reset();
-
-        if (experience) {
-            experienceForm.elements['title'].value = experience.title;
-            experienceForm.elements['description'].value = experience.description;
-            experienceForm.elements['category'].value = experience.category;
-            experienceForm.elements['thumbnail'].value = experience.thumbnail || '';
-            // "2026-11-07T10:30:00+07:00" -> "2026-11-07T10:30" untuk datetime-local
-            experienceForm.elements['ended_at'].value = experience.ended_at
-                ? experience.ended_at.slice(0, 16) : '';
-        }
-
-        document.getElementById('add-experience-modal-title').textContent =
-            experience ? 'Edit Pengalaman' : 'Tambah Pengalaman Baru';
-        document.getElementById('experience-submit-button').textContent =
-            experience ? 'Simpan Perubahan' : 'Tambah Pengalaman';
-        experienceModal.showPopover();
-    }
-
-    function experiencePayload() {
-        const fields = new FormData(experienceForm);
-        const thumbnail = String(fields.get('thumbnail') || '').trim();
-        return {
-            title: fields.get('title'),
-            description: fields.get('description'),
-            category: fields.get('category'),
-            thumbnail: thumbnail || null,
-            ended_at: fields.get('ended_at') || null,
-        };
-    }
-
-    async function saveExperience(event) {
-        event.preventDefault();
-        const submitButton = experienceForm.querySelector('button[type="submit"]');
-        const isEdit = editingExperienceId !== null;
-        submitButton.disabled = true;
-
-        try {
-            await writeExperience(
-                isEdit
-                    ? experienceEndpoint(EXPERIENCE_DETAIL_ENDPOINT, editingExperienceId)
-                    : EXPERIENCE_LIST_ENDPOINT,
-                isEdit ? 'PATCH' : 'POST',
-                experiencePayload(),
-            );
-            experienceForm.reset();
-            experienceModal.hidePopover();
-            showToast('Berhasil',
-                isEdit ? 'Pengalaman berhasil diperbarui!' : 'Pengalaman baru berhasil ditambahkan!',
-                'success');
-            await fetchExperiences(searchInput.value.trim());
-        } catch (error) {
-            showToast(isEdit ? 'Gagal memperbarui pengalaman' : 'Gagal menambahkan pengalaman',
-                error.message, 'error');
-        } finally {
-            submitButton.disabled = false;
-        }
-    }
-
-    if (experienceForm) experienceForm.addEventListener('submit', saveExperience);
-    if (addButton) addButton.addEventListener('click', () => openExperienceModal());
-
-    gridContainer.addEventListener('click', async function (event) {
-        const button = event.target.closest('button[data-action]');
-        if (!button || button.disabled) return;
-        const { action, id } = button.dataset;
-
-        if (action === 'edit') {
-            const experience = experienceCache.get(id);
-            if (experience) openExperienceModal(experience);
-            return;
-        }
-        if (action === 'delete' && !window.confirm('Yakin ingin menghapus pengalaman ini?')) return;
-
-        button.disabled = true;
-        try {
-            if (action === 'star') {
-                await writeExperience(experienceEndpoint(EXPERIENCE_STAR_ENDPOINT, id), 'POST');
-                showToast('Berhasil', 'Star diperbarui.', 'success');
-            } else {
-                await writeExperience(experienceEndpoint(EXPERIENCE_DETAIL_ENDPOINT, id), 'DELETE');
-                showToast('Berhasil', 'Pengalaman berhasil dihapus!', 'success');
-            }
-            await fetchExperiences(searchInput.value.trim());
-        } catch (error) {
-            showToast('Permintaan gagal', error.message, 'error');
-        } finally {
-            button.disabled = false;
-        }
-    });
-
-    searchInput.addEventListener('input', function () {
-        clearTimeout(searchDebounceTimer);
-        searchDebounceTimer = setTimeout(function () {
-            fetchExperiences(searchInput.value.trim());
-        }, SEARCH_DEBOUNCE_DELAY);
-    });
-
-    searchForm.addEventListener('submit', function (event) {
-        event.preventDefault();
-        clearTimeout(searchDebounceTimer);
-        fetchExperiences(searchInput.value.trim());
-    });
-
-    fetchExperiences(searchInput.value.trim());
-    </script>
 {% endblock content %}

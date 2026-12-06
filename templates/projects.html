@@ -7,271 +7,60 @@
         <section class="projects" id="projects">
             <div class="container">
                 <div class="project-header">
-                    <div>
-                        <p class="section-kicker">Some of my work so far</p>
-                        <h1>Projects</h1>
-                    </div>
+                    <h1>Projects</h1>
                     {% if user.is_superuser %}
-                        <button type="button"
-                                class="button project-add-button"
-                                popovertarget="add-project-modal">
+                        <a href="{% url 'main:create_project' %}" class="button project-add-button">
                             <span aria-hidden="true">+</span>
                             Tambah Proyek
-                        </button>
+                        </a>
                     {% endif %}
                 </div>
+                <p class="page-intro">A selection of things I’ve built, along with the tools I used to build them.</p>
 
-                <form id="project-search-form" class="project-search">
-                    <input type="search"
-                           id="search-input"
-                           name="title"
-                           value="{{ title_query }}"
-                           placeholder="Cari berdasarkan nama proyek"
-                           class="project-search__input"
-                           aria-label="Cari berdasarkan nama proyek">
-                    <button type="submit" class="button">Cari</button>
-                </form>
+                <div class="project-grid">
+                    {% for project in projects %}
+                        <article class="project-tile">
+                            <div class="project-tile__media">
+                                {% if project.project_image_url %}
+                                    <img src="{{ project.project_image_url }}" alt="{{ project.title }}" class="project-tile__img">
+                                {% endif %}
+                            </div>
 
-                <!-- Loading State -->
-                <div id="loading" class="empty-state hide">
-                    <p>Memuat projects...</p>
+                            <div class="project-tile__body">
+                                <h2 class="project-tile__title">{{ project.title }}</h2>
+                                <p class="project-tile__date">{{ project.project_date|date:"F Y" }}</p>
+                                {% if project.tools_list %}
+                                    <div class="tool-chips">
+                                        {% for tool in project.tools_list %}
+                                            <span class="tool-chip">{{ tool }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                <p class="project-tile__desc">{{ project.description }}</p>
+                            </div>
+
+                            <div class="project-tile__actions">
+                                {% if project.project_url %}
+                                    <a href="{{ project.project_url }}" class="button project-tile__link"
+                                       target="_blank" rel="noopener noreferrer">Lihat Project</a>
+                                {% endif %}
+                                {% if user.is_superuser %}
+                                    <div class="project-tile__admin">
+                                        <a href="{% url 'main:update_project' project.id %}" class="button project-tile__edit">Edit</a>
+                                        <form method="post" action="{% url 'main:delete_project' project.id %}"
+                                              onsubmit="return confirm('Hapus project ini?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="button project-tile__delete">Hapus</button>
+                                        </form>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% empty %}
+                        <p class="empty-state">Belum ada proyek yang ditambahkan.</p>
+                    {% endfor %}
                 </div>
-
-                <!-- Error State -->
-                <div id="error" class="empty-state hide">
-                    <p>Gagal memuat data projects. Silakan coba lagi.</p>
-                </div>
-
-                <!-- Empty State -->
-                <div id="empty" class="empty-state hide">
-                    <p>Belum ada proyek yang ditambahkan atau ditemukan.</p>
-                </div>
-
-                 <!-- Project Grid -->
-                <div id="grid" class="experience-grid project-grid hide"></div>
             </div>
         </section>
     </main>
-
-    {% if user.is_superuser %}
-        {% include "components/project_form_modal.html" %}
-    {% endif %}    
-
-    {% csrf_token %}
-    <script>
-        const BASE_PROJECTS_ENDPOINT = "{% url 'api:project-list' %}";
-        const DETAIL_PROJECT_ENDPOINT = "{% url 'api:project-detail' '00000000-0000-0000-0000-000000000000' %}";
-        const STAR_PROJECT_ENDPOINT = "{% url 'api:project-star' '00000000-0000-0000-0000-000000000000' %}";
-        const UPDATE_PROJECT_ENDPOINT = "{% url 'main:update_project' '00000000-0000-0000-0000-000000000000' %}";
-        const ID_PLACEHOLDER = '00000000-0000-0000-0000-000000000000';
-        const IS_SUPERUSER = "{{ user.is_superuser|yesno:'true,false' }}" === "true";
-        const IS_AUTHENTICATED = "{{ user.is_authenticated|yesno:'true,false' }}" === "true";
-        const IS_EDITOR = "{{ user|has_group:'Editor'|yesno:'true,false' }}" === "true";
-
-        const loadingState = document.getElementById('loading');
-        const errorState = document.getElementById('error');
-        const emptyState = document.getElementById('empty');
-        const gridContainer = document.getElementById('grid');
-        const searchForm = document.getElementById('project-search-form');
-        const searchInput = document.getElementById('search-input');
-        const projectForm = document.getElementById('project-form');
-        let projectsAbortController;
-        let searchDebounceTimer;
-
-        function getCookie(name) {
-            const prefix = `${name}=`;
-            const cookie = document.cookie.split(';').map(value => value.trim())
-                .find(value => value.startsWith(prefix));
-            return cookie ? decodeURIComponent(cookie.slice(prefix.length)) : null;
-        }
-
-        function escapeHtml(value) {
-            return String(value ?? '').replaceAll('&', '&amp;')
-                .replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-                .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-        }
-
-        function formatProjectDate(value) {
-            if (!value) return '';
-            const date = new Date(`${value}T00:00:00Z`);
-            if (Number.isNaN(date.getTime())) return value;
-            return date.toLocaleDateString('en-US',
-                { month: 'long', year: 'numeric', timeZone: 'UTC' });
-        }
-
-        function projectEndpoint(pattern, id) {
-            return pattern.replace(ID_PLACEHOLDER, encodeURIComponent(id));
-        }
-
-        function displayPageSection({ showLoading = false, showError = false,
-            showEmpty = false, showGrid = false }) {
-            loadingState.classList.toggle('hide', !showLoading);
-            errorState.classList.toggle('hide', !showError);
-            emptyState.classList.toggle('hide', !showEmpty);
-            gridContainer.classList.toggle('hide', !showGrid);
-        }
-
-        function buildProjectCardElement(project) {
-            const article = document.createElement('article');
-            article.className = 'project-tile';
-
-            const image = project.project_image_url
-                ? `<img src="${escapeHtml(project.project_image_url)}"
-                        alt="${escapeHtml(project.title)}"
-                        class="project-tile__img">`
-                : '';
-
-            const link = project.project_url
-                ? `<a href="${escapeHtml(project.project_url)}"
-                    class="project-tile__link"
-                    target="_blank"
-                    rel="noopener noreferrer">Open project</a>`
-                : '';
-
-            const editUrl = projectEndpoint(UPDATE_PROJECT_ENDPOINT, project.id);
-
-            const edit = (IS_SUPERUSER || IS_EDITOR)
-                ? `<a href="${escapeHtml(editUrl)}" class="project-tile__edit">Edit</a>`
-                : '';
-
-            const remove = IS_SUPERUSER
-                ? `<button type="button"
-                        class="project-tile__delete"
-                        data-action="delete"
-                        data-id="${escapeHtml(project.id)}">Delete</button>`
-                : '';
-
-            const admin = (edit || remove)
-                ? `<div class="project-tile__admin">${edit}${remove}</div>`
-                : '';
-
-            article.innerHTML = `
-                <div class="project-tile__media">
-                    ${image}
-                    ${star}
-                </div>
-
-                <div class="project-tile__body">
-                    <h2 class="project-tile__title">
-                        ${escapeHtml(project.title)}
-                    </h2>
-
-                    <p class="project-tile__date">
-                        ${escapeHtml(formatProjectDate(project.project_date))}
-                    </p>
-
-                    <span class="experience-category">
-                        ${escapeHtml(project.tech_stack)}
-                    </span>
-
-                    <p class="project-tile__desc">
-                        ${escapeHtml(project.description)}
-                    </p>
-                </div>
-
-                <div class="project-tile__actions">
-                    ${link}
-                    ${admin}
-                </div>
-            `;
-
-            return article;
-        }
-
-        async function fetchProjects(searchQuery = '') {
-            if (projectsAbortController) projectsAbortController.abort();
-            projectsAbortController = new AbortController();
-            try {
-                displayPageSection({ showLoading: true });
-                const url = new URL(BASE_PROJECTS_ENDPOINT, window.location.origin);
-                if (searchQuery) url.searchParams.set('title', searchQuery);
-                const response = await fetch(url, {
-                    headers: { Accept: 'application/json' },
-                    signal: projectsAbortController.signal,
-                });
-                if (!response.ok) throw new Error(`HTTP ${response.status}`);
-                const projects = await response.json();
-                gridContainer.replaceChildren(...projects.map(buildProjectCardElement));
-                displayPageSection({ showGrid: projects.length > 0, showEmpty: projects.length === 0 });
-            } catch (error) {
-                if (error.name === 'AbortError') return;
-                console.error(error);
-                displayPageSection({ showError: true });
-            }
-        }
-
-        function apiErrorMessage(data, status) {
-            const messages = Object.values(data).flat().filter(value => typeof value === 'string');
-            return messages.join(' ') || `Request failed (HTTP ${status}).`;
-        }
-
-        async function writeProject(url, method, payload) {
-            const response = await fetch(url, {
-                method,
-                headers: {
-                    Accept: 'application/json',
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken'),
-                },
-                body: payload === undefined ? undefined : JSON.stringify(payload),
-            });
-            if (response.status === 204) return null;
-            const data = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(apiErrorMessage(data, response.status));
-            return data;
-        }
-
-        async function addProject(event) {
-            event.preventDefault();
-            const button = projectForm.querySelector('button[type="submit"]');
-            button.disabled = true;
-            try {
-                const fields = new FormData(projectForm);
-                const payload = Object.fromEntries([
-                    'title', 'description', 'tech_stack', 'project_url', 'project_image_url',
-                ].map(name => [name, fields.get(name)]));
-                await writeProject(BASE_PROJECTS_ENDPOINT, 'POST', payload);
-                projectForm.reset();
-                document.getElementById('add-project-modal').hidePopover();
-                showToast('Success', 'Project created.', 'success');
-                await fetchProjects(searchInput.value.trim());
-            } catch (error) {
-                showToast('Could not create project', error.message, 'error');
-            } finally {
-                button.disabled = false;
-            }
-        }
-
-        if (projectForm) projectForm.addEventListener('submit', addProject);
-
-        gridContainer.addEventListener('click', async function(event) {
-            const button = event.target.closest('button[data-action]');
-            if (!button || button.disabled) return;
-            const action = button.dataset.action;
-            if (action === 'delete' && !window.confirm('Delete this project?')) return;
-            button.disabled = true;
-            try {
-                const pattern = action === 'star' ? STAR_PROJECT_ENDPOINT : DETAIL_PROJECT_ENDPOINT;
-                await writeProject(projectEndpoint(pattern, button.dataset.id),
-                    action === 'star' ? 'POST' : 'DELETE');
-                showToast('Success', action === 'star' ? 'Star updated.' : 'Project deleted.', 'success');
-                await fetchProjects(searchInput.value.trim());
-            } catch (error) {
-                showToast('Request failed', error.message, 'error');
-            } finally {
-                button.disabled = false;
-            }
-        });
-
-        searchInput.addEventListener('input', function() {
-            clearTimeout(searchDebounceTimer);
-            searchDebounceTimer = setTimeout(() => fetchProjects(searchInput.value.trim()), 300);
-        });
-        searchForm.addEventListener('submit', function(event) {
-            event.preventDefault();
-            clearTimeout(searchDebounceTimer);
-            fetchProjects(searchInput.value.trim());
-        });
-        fetchProjects(searchInput.value.trim());
-    </script>
 {% endblock content %}
