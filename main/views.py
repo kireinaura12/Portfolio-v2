@@ -13,7 +13,7 @@ from main.forms import (
     SkillForm,
     SuperuserLoginForm,
 )
-from main.models import Experience, Projects, SiteSetting, Skill
+from main.models import Education, Experience, Projects, SiteSetting, Skill
 
 NAME = "Kireina Naura Alifa"
 
@@ -48,7 +48,8 @@ def show_main(request):
             "bootcamps, and enjoy collaborating on team-based projects that sharpen my "
             "problem solving and adaptability skills"
         ),
-        "preview_experiences": Experience.objects.order_by("-started_at")[:3],
+        "educations": Education.objects.prefetch_related("images"),
+        "preview_experiences": Experience.objects.prefetch_related("images").order_by("-started_at")[:3],
         "preview_projects": Projects.objects.order_by("-project_date")[:3],
         "skill_list": Skill.objects.all(),
         "cv_url": SiteSetting.load().cv_url,
@@ -67,7 +68,7 @@ def show_projects(request):
 def show_experience(request):
     context = {
         "name": NAME,
-        "experiences": Experience.objects.order_by("-started_at"),
+        "experiences": Experience.objects.prefetch_related("images").order_by("-started_at"),
     }
     return render(request, "experience.html", context)
 
@@ -77,7 +78,7 @@ def show_experience(request):
 # ---------------------------------------------------------------------------
 @superuser_required
 def create_project(request):
-    form = ProjectForm(request.POST or None)
+    form = ProjectForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Proyek baru berhasil ditambahkan!")
@@ -88,7 +89,7 @@ def create_project(request):
 @superuser_required
 def update_project(request, project_id):
     project = get_object_or_404(Projects, pk=project_id)
-    form = ProjectForm(request.POST or None, instance=project)
+    form = ProjectForm(request.POST or None, request.FILES or None, instance=project)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Proyek berhasil diperbarui!")
@@ -109,7 +110,7 @@ def delete_project(request, project_id):
 # ---------------------------------------------------------------------------
 @superuser_required
 def create_experience(request):
-    form = ExperienceForm(request.POST or None)
+    form = ExperienceForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Pengalaman baru berhasil ditambahkan!")
@@ -120,7 +121,7 @@ def create_experience(request):
 @superuser_required
 def update_experience(request, experience_id):
     experience = get_object_or_404(Experience, pk=experience_id)
-    form = ExperienceForm(request.POST or None, instance=experience)
+    form = ExperienceForm(request.POST or None, request.FILES or None, instance=experience)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Pengalaman berhasil diperbarui!")
@@ -137,26 +138,31 @@ def delete_experience(request, experience_id):
 
 
 # ---------------------------------------------------------------------------
-# Admin mode: Skills (skill tampil di halaman Profile)
+# Admin mode: Skills (halaman khusus superuser; pengunjung melihat skill di Profile)
 # ---------------------------------------------------------------------------
 @superuser_required
+def show_skills(request):
+    return render(request, "skills.html", {"name": NAME, "skills": Skill.objects.all()})
+
+
+@superuser_required
 def create_skill(request):
-    form = SkillForm(request.POST or None)
+    form = SkillForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Skill baru berhasil ditambahkan!")
-        return redirect("main:show_main")
+        return redirect("main:show_skills")
     return render(request, "skills_form.html", {"name": NAME, "form": form})
 
 
 @superuser_required
 def update_skill(request, skill_id):
     skill = get_object_or_404(Skill, pk=skill_id)
-    form = SkillForm(request.POST or None, instance=skill)
+    form = SkillForm(request.POST or None, request.FILES or None, instance=skill)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Skill berhasil diperbarui!")
-        return redirect("main:show_main")
+        return redirect("main:show_skills")
     return render(request, "skills_form.html", {"name": NAME, "form": form, "skill": skill})
 
 
@@ -165,7 +171,7 @@ def update_skill(request, skill_id):
 def delete_skill(request, skill_id):
     get_object_or_404(Skill, pk=skill_id).delete()
     messages.success(request, "Skill berhasil dihapus!")
-    return redirect("main:show_main")
+    return redirect("main:show_skills")
 
 
 # ---------------------------------------------------------------------------

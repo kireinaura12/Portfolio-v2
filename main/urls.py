@@ -11,6 +11,7 @@ from main.views import (
     create_project,
     update_project,
     delete_project,
+    show_skills,
     create_skill,
     update_skill,
     delete_skill,
@@ -34,6 +35,8 @@ urlpatterns = [
     path("projects/<uuid:project_id>/edit/", update_project, name="update_project"),
     path("projects/<uuid:project_id>/delete/", delete_project, name="delete_project"),
 
+    # Halaman skills hanya untuk superuser (pengunjung melihat skill di Profile)
+    path("skills/", show_skills, name="show_skills"),
     path("skills/add/", create_skill, name="create_skill"),
     path("skills/<uuid:skill_id>/edit/", update_skill, name="update_skill"),
     path("skills/<uuid:skill_id>/delete/", delete_skill, name="delete_skill"),

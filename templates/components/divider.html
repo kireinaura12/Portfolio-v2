@@ -1,0 +1,9 @@
+<div class="divider" aria-hidden="true">
+    <div class="divider-track">
+        {% for set in "ab" %}
+            <div class="divider-set">
+                {% for item in "12345678" %}<span>{{ label }} &bull;</span>{% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+</div>

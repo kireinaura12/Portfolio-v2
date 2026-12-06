@@ -7,12 +7,16 @@
         <section class="experience-section">
             <div class="container">
                 <h1>{% if project %}Edit Project{% else %}Add New Project{% endif %}</h1>
-                <form method="post" class="project-form">
+                <form method="post" enctype="multipart/form-data" class="project-form">
                     {% csrf_token %}
                     {% for field in form %}
                         <div class="form-group">
                             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {% if field.name == "project_image" and project and project.project_image %}
+                                <img class="form-preview" src="{{ project.project_image.url }}" alt="Gambar saat ini">
+                            {% endif %}
                             {{ field }}
+                            {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
                             {% for error in field.errors %}
                                 <p class="form-error">{{ error }}</p>
                             {% endfor %}

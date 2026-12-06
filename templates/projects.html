@@ -21,8 +21,8 @@
                     {% for project in projects %}
                         <article class="project-tile">
                             <div class="project-tile__media">
-                                {% if project.project_image_url %}
-                                    <img src="{{ project.project_image_url }}" alt="{{ project.title }}" class="project-tile__img">
+                                {% if project.project_image %}
+                                    <img src="{{ project.project_image.url }}" alt="{{ project.title }}" class="project-tile__img">
                                 {% endif %}
                             </div>
 

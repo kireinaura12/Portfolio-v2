@@ -12,18 +12,15 @@
             </div>
         </section>
 
-        <!-- divider -->
-        <div class="divider">
-            <div class="divider-track">
-                <span>About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull;</span>
-                <span aria-hidden="true">About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull;</span>
-            </div>
-        </div>
+        {% include 'components/divider.html' with label='About Me' %}
 
-        <!-- PROFILE SECTION -->
+        <!-- PROFILE SECTION: foto di kiri, teks di kanan -->
         <section class="profile" id="aboutme">
             <div class="container profile-grid">
-                <!-- Satu kolom: nama, bio, social links -->
+                <div class="profile-photo">
+                    <img class="avatar" src="{% static 'img/1000213001.jpg' %}" alt="Photo of {{ name }}">
+                </div>
+
                 <div class="profile-text">
                     <p class="profile-kicker">Hello, I’m</p>
                     <h1>{{ name }}</h1>
@@ -36,63 +33,45 @@
                         <a href="https://linkedin.com/in/kireina-naura-alifa/" class="social-link" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                         <a href="https://github.com/kireinaura12" class="social-link" target="_blank" rel="noopener noreferrer">GitHub</a>
                         <a href="mailto:kireinauralifa27@gmail.com" class="social-link">Email</a>
-                        {% if user.is_superuser %}
-                            <a href="{% url 'main:update_cv' %}" class="social-link social-link--edit">Edit link CV</a>
-                        {% endif %}
                     </div>
-                </div>
-
-                <!-- Foto -->
-                <div class="profile-photo">
-                    <img class="avatar" src="{% static 'img/1000213001.jpg' %}" alt="Photo of {{ name }}">
                 </div>
             </div>
         </section>
 
-        <!-- EDUCATION (urut kronologis, sesuai desain) -->
+        <!-- EDUCATION -->
         <section class="background" id="background">
             <div class="container background">
                 <h2 class="background-heading">Education</h2>
 
                 <div class="education-track">
-                    <div class="education-item">
-                        <div class="education-marker-wrap">
-                            <span class="education-marker">✦</span>
-                        </div>
-                        <p class="education-year">2022 – 2025</p>
-                        <div class="education-card">
-                            <div class="education-card-header">
-                                <h4>State Senior High School 9 Bekasi</h4>
-                                <p class="education-major">Science Major</p>
+                    {% for education in educations %}
+                        <div class="education-item">
+                            <div class="education-marker-wrap">
+                                <span class="education-marker">✦</span>
                             </div>
-                            <div class="education-card-body"></div>
-                        </div>
-                    </div>
-
-                    <div class="education-item">
-                        <div class="education-marker-wrap">
-                            <span class="education-marker">✦</span>
-                        </div>
-                        <p class="education-year">2025 – present</p>
-                        <div class="education-card">
-                            <div class="education-card-header">
-                                <h4>Universitas Indonesia</h4>
-                                <p class="education-major">Computer Science, Faculty of Computer Science</p>
+                            <p class="education-year">{{ education.year_range }}</p>
+                            <div class="education-card">
+                                <div class="education-card-header">
+                                    <h4>{{ education.institution }}</h4>
+                                    {% if education.major %}<p class="education-major">{{ education.major }}</p>{% endif %}
+                                </div>
+                                {% with images=education.images.all %}
+                                    {% if images %}
+                                        <div class="education-card-body">
+                                            {% include 'components/carousel.html' with images=images alt=education.institution %}
+                                        </div>
+                                    {% endif %}
+                                {% endwith %}
                             </div>
-                            <div class="education-card-body"></div>
                         </div>
-                    </div>
+                    {% empty %}
+                        <p class="empty-state">Belum ada data pendidikan.</p>
+                    {% endfor %}
                 </div>
             </div>
         </section>
 
-        <!-- divider -->
-        <div class="divider">
-            <div class="divider-track">
-                <span>Experience &bull; Experience &bull; Experience &bull; Experience &bull; Experience &bull; Experience &bull; Experience &bull;</span>
-                <span aria-hidden="true">Experience &bull; Experience &bull; Experience &bull; Experience &bull; Experience &bull; Experience &bull; Experience &bull;</span>
-            </div>
-        </div>
+        {% include 'components/divider.html' with label='Experience' %}
 
         <!-- EXPERIENCE PREVIEW -->
         <section class="preview-section" id="experience">
@@ -114,11 +93,13 @@
                                     </p>
                                     <p>{{ experience.description|truncatewords:15 }}</p>
                                 </div>
-                                <div class="preview-thumb{% if not experience.thumbnail %} preview-thumb--empty{% endif %}">
-                                    {% if experience.thumbnail %}
-                                        <img src="{{ experience.thumbnail }}" alt="{{ experience.title }}">
-                                    {% endif %}
-                                </div>
+                                {% with images=experience.images.all %}
+                                    <div class="preview-thumb{% if not images %} preview-thumb--empty{% endif %}">
+                                        {% if images %}
+                                            {% include 'components/carousel.html' with images=images alt=experience.title %}
+                                        {% endif %}
+                                    </div>
+                                {% endwith %}
                             </div>
                         {% empty %}
                             <p class="empty-state">Belum ada pengalaman yang ditambahkan.</p>
@@ -128,13 +109,7 @@
             </div>
         </section>
 
-        <!-- divider -->
-        <div class="divider">
-            <div class="divider-track">
-                <span>Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull;</span>
-                <span aria-hidden="true">Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull;</span>
-            </div>
-        </div>
+        {% include 'components/divider.html' with label='Projects' %}
 
         <!-- PROJECTS PREVIEW -->
         <section class="preview-section" id="projects">
@@ -153,9 +128,9 @@
                                     <p class="preview-meta">{{ project.project_date|date:"F Y" }}</p>
                                     <p>{{ project.description|truncatewords:15 }}</p>
                                 </div>
-                                <div class="preview-thumb{% if not project.project_image_url %} preview-thumb--empty{% endif %}">
-                                    {% if project.project_image_url %}
-                                        <img src="{{ project.project_image_url }}" alt="{{ project.title }}">
+                                <div class="preview-thumb{% if not project.project_image %} preview-thumb--empty{% endif %}">
+                                    {% if project.project_image %}
+                                        <img src="{{ project.project_image.url }}" alt="{{ project.title }}">
                                     {% endif %}
                                 </div>
                             </div>
@@ -167,43 +142,22 @@
             </div>
         </section>
 
-        <!-- divider -->
-        <div class="divider">
-            <div class="divider-track">
-                <span>Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull;</span>
-                <span aria-hidden="true">Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull;</span>
-            </div>
-        </div>
+        {% include 'components/divider.html' with label='Skill' %}
 
-        <!-- SKILLS -->
+        <!-- SKILLS (tampilan pengunjung; pengelolaan ada di halaman Skills admin) -->
         <section class="skills" id="skills">
             <div class="container">
                 <div class="preview-header">
                     <h2>Skills</h2>
-                    {% if user.is_superuser %}
-                        <a href="{% url 'main:create_skill' %}" class="project-btn">+ Tambah Skill</a>
-                    {% endif %}
                 </div>
                 <div class="skill-grid">
                     {% for skill in skill_list %}
-                    <div class="skill-item">
                         <div class="skill-button" title="{{ skill.name }}">
                             {% if skill.img_skill %}
-                                <img src="{{ skill.img_skill }}" alt="{{ skill.name }}" class="skill-icon">
+                                <img src="{{ skill.img_skill.url }}" alt="{{ skill.name }}" class="skill-icon">
                             {% endif %}
                             <span>{{ skill.name }}</span>
                         </div>
-                        {% if user.is_superuser %}
-                        <div class="skill-admin">
-                            <a href="{% url 'main:update_skill' skill.id %}" class="skill-admin__btn">Edit</a>
-                            <form method="post" action="{% url 'main:delete_skill' skill.id %}"
-                                  onsubmit="return confirm('Hapus skill ini?');">
-                                {% csrf_token %}
-                                <button type="submit" class="skill-admin__btn skill-admin__btn--danger">Hapus</button>
-                            </form>
-                        </div>
-                        {% endif %}
-                    </div>
                     {% empty %}
                         <p class="empty-state">Belum ada skill yang ditambahkan.</p>
                     {% endfor %}

@@ -21,9 +21,11 @@
                     {% for experience in experiences %}
                         <article class="project-tile">
                             <div class="project-tile__media">
-                                {% if experience.thumbnail %}
-                                    <img src="{{ experience.thumbnail }}" alt="{{ experience.title }}" class="project-tile__img">
-                                {% endif %}
+                                {% with images=experience.images.all %}
+                                    {% if images %}
+                                        {% include 'components/carousel.html' with images=images alt=experience.title %}
+                                    {% endif %}
+                                {% endwith %}
                             </div>
 
                             <div class="project-tile__body">

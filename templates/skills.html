@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block meta %}
+    <title>Skills - {{ name }}</title>
+{% endblock meta %}
+{% block content %}
+    <main>
+        <section class="projects" id="skills-admin">
+            <div class="container">
+                <div class="project-header">
+                    <h1>Skills</h1>
+                    <div class="header-actions">
+                        <a href="{% url 'main:create_skill' %}" class="button project-add-button">
+                            <span aria-hidden="true">+</span>
+                            Tambah Skills
+                        </a>
+                        <button type="button" id="toggle-delete" class="button button-danger" aria-pressed="false">Hapus Skill</button>
+                    </div>
+                </div>
+                <p class="page-intro">Klik sebuah skill untuk mengeditnya. Tekan “Hapus Skill” untuk menampilkan tombol hapus di tiap skill.</p>
+
+                <div class="skill-grid" id="skill-grid">
+                    {% for skill in skills %}
+                        <div class="skill-item">
+                            <a href="{% url 'main:update_skill' skill.id %}" class="skill-button" title="Edit {{ skill.name }}">
+                                {% if skill.img_skill %}
+                                    <img src="{{ skill.img_skill.url }}" alt="{{ skill.name }}" class="skill-icon">
+                                {% else %}
+                                    <span class="skill-icon skill-icon--empty" aria-hidden="true"></span>
+                                {% endif %}
+                                <span>{{ skill.name }}</span>
+                            </a>
+                            <form method="post" action="{% url 'main:delete_skill' skill.id %}" class="skill-delete"
+                                  onsubmit="return confirm('Hapus skill ini?');">
+                                {% csrf_token %}
+                                <button type="submit" aria-label="Hapus {{ skill.name }}">X</button>
+                            </form>
+                        </div>
+                    {% empty %}
+                        <p class="empty-state">Belum ada skill yang ditambahkan.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const skillGrid = document.getElementById('skill-grid');
+        const toggleDelete = document.getElementById('toggle-delete');
+        toggleDelete.addEventListener('click', function () {
+            const deleting = skillGrid.classList.toggle('is-deleting');
+            toggleDelete.setAttribute('aria-pressed', deleting);
+            toggleDelete.textContent = deleting ? 'Selesai' : 'Hapus Skill';
+        });
+    </script>
+{% endblock content %}

@@ -7,12 +7,16 @@
         <section class="experience-section">
             <div class="container">
                 <h1>{% if skill %}Edit Skill{% else %}Add New Skill{% endif %}</h1>
-                <form method="post" class="project-form">
+                <form method="post" enctype="multipart/form-data" class="project-form">
                     {% csrf_token %}
                     {% for field in form %}
                         <div class="form-group">
                             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {% if field.name == "img_skill" and skill and skill.img_skill %}
+                                <img class="form-preview" src="{{ skill.img_skill.url }}" alt="Logo saat ini">
+                            {% endif %}
                             {{ field }}
+                            {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
                             {% for error in field.errors %}
                                 <p class="form-error">{{ error }}</p>
                             {% endfor %}
@@ -21,7 +25,7 @@
                     <button type="submit" class="button">
                         {% if skill %}Simpan Perubahan{% else %}Tambah Skill{% endif %}
                     </button>
-                    <a href="{% url 'main:show_main' %}#skills" class="button button-secondary">Batal</a>
+                    <a href="{% url 'main:show_skills' %}" class="button button-secondary">Batal</a>
                 </form>
             </div>
         </section>

@@ -23,11 +23,15 @@
             {% with current=request.resolver_match.url_name %}
             <nav class="site-nav" aria-label="Navigasi utama">
                 <a href="{% url 'main:show_main' %}"
-                class="site-nav__link{% if current == 'show_main' or current == 'create_skill' or current == 'update_skill' or current == 'update_cv' %} is-active{% endif %}">Profile</a>
+                class="site-nav__link{% if current == 'show_main' or current == 'update_cv' %} is-active{% endif %}">Profile</a>
                 <a href="{% url 'main:show_experience' %}"
                 class="site-nav__link{% if current == 'show_experience' or current == 'create_experience' or current == 'update_experience' %} is-active{% endif %}">Experience</a>
                 <a href="{% url 'main:show_projects' %}"
                 class="site-nav__link{% if current == 'show_projects' or current == 'create_project' or current == 'update_project' %} is-active{% endif %}">Project</a>
+                {% if user.is_superuser %}
+                <a href="{% url 'main:show_skills' %}"
+                class="site-nav__link{% if current == 'show_skills' or current == 'create_skill' or current == 'update_skill' %} is-active{% endif %}">Skills</a>
+                {% endif %}
             </nav>
             {% endwith %}
 
@@ -40,6 +44,7 @@
                     </summary>
                     <div class="user-menu__panel">
                         <a href="{% url 'main:update_cv' %}" class="user-menu__logout">Edit link CV</a>
+                        <a href="{% url 'admin:main_education_changelist' %}" class="user-menu__logout">Kelola Education</a>
                         <form method="post" action="{% url 'main:logout' %}">
                             {% csrf_token %}
                             <button type="submit" class="user-menu__logout">Logout <span aria-hidden="true">→</span></button>
@@ -67,6 +72,7 @@
         </div>
     </footer>
 
+    <script src="{% static 'js/carousel.js' %}" defer></script>
     <script>
         const box = document.getElementById("messages");
         if (box) {
