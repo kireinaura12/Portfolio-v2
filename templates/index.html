@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block meta %}
+    <title>Profile - {{ name }}</title>
+{% endblock meta %}
+{% block content %}
+    <main>
+        <!-- HERO SECTION -->
+        <section class="hero">
+            <div class="hero-wrap">
+                <img src="/static/img/hero.png" alt="hero">
+            </div>
+        </section>
+        
+        <!-- divider -->
+        <div class="divider">
+            <div class="divider-track">
+                <span>About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull;</span>
+                <span>About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull; About Me &bull;</span>
+            </div>
+        </div>
+
+        <!-- PROFILE SECTION -->
+        <section class="profile" id="aboutme">
+            <div class="container profile-grid">
+                <!-- Profile kicker -->
+                <div class="profile-identity"> 
+                    <p class="profile-kicker">Computer Science &middot; Universitas Indonesia</p>
+                    <h1>{{ name }}</h1>
+                </div>
+
+                <!-- Profile photo -->
+                <div class="profile-photo">
+                    <img class="avatar" src="/static/img/1000213001.jpg" alt="Photo of {{ name }}">
+                </div>
+
+                <!-- profile details -->
+                <div class="profile-details">
+                    <p class="bio">{{ bio }}</p>
+                </div>
+
+                <!-- detail program n NPM -->
+                <div class="profile-program">
+                    <dl class="meta-list">
+                        <div class="meta-row">
+                            <dt>NPM</dt>
+                            <dd>{{ npm }}</dd>
+                        </div>
+                        <div class="meta-row">
+                            <dt>Program</dt>
+                            <dd>{{ study_program }}</dd>
+                        </div>
+                        <div class="meta-row">
+                            <dt>Sesi Terakhir Login</dt>
+                            <dd>{{ last_login }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- links -->
+                <div class="social-links">
+                    <a href="https://github.com/kireinaura12" class="social-link">GitHub</a>
+                    <a href="https://linkedin.com/in/kireina-naura-alifa/" class="social-link">LinkedIn</a>
+                    <a href="mailto:kireinauralifa27@gmail.com" class="social-link">Email</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="background" id="background">
+            <div class="container background">
+                <h2 class="background-heading">Education</h2>
+
+                <div class="education-track">
+                    <div class="education-item">
+                        <div class="education-marker-wrap">
+                            <span class="education-marker">✦</span>
+                        </div>
+                        <p class="education-year">2025 – present</p>
+                        <div class="education-card">
+                            <div class="education-card-header">
+                                <h4>Universitas Indonesia</h4>
+                                <p class="education-major">Computer Science, Faculty of Computer Science</p>
+                            </div>
+                            <div class="education-card-body"></div>
+                        </div>
+                    </div>
+
+                    <div class="education-item">
+                        <div class="education-marker-wrap">
+                            <span class="education-marker">✦</span>
+                        </div>
+                        <p class="education-year">2022 – 2025</p>
+                        <div class="education-card">
+                            <div class="education-card-header">
+                                <h4>State Senior High School 9 Bekasi</h4>
+                                <p class="education-major">Science Major</p>
+                            </div>
+                            <div class="education-card-body"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- divider -->
+        <div class="divider">
+            <div class="divider-track">
+                <span>Experience &bull; Experience &bull; Experience &bull; Experience &bull; Experience &bull; Experience &bull; Experience &bull;</span>
+                <span>Experience &bull; Experience &bull; Experience &bull; Experience &bull; Experience &bull; Experience &bull; Experience &bull;</span>
+            </div>
+        </div>
+
+        <!-- EXPERIENCE PREVIEW -->
+        <section class="preview-section" id="experience">
+            <div class="container">
+                <div class="preview-header">
+                    <h2>Experience</h2>
+                    <a href="{% url 'main:show_experience' %}" class="project-btn">See More →</a>
+                </div>
+
+                <div class="preview-grid">
+                    <div class="preview-track">
+                        {% for experience in preview_experiences %}
+                            <div class="preview-card">
+                                <div class="preview-thumb">
+                                    <img src="{{ experience.thumbnail }}" alt="{{ experience.title }}">
+                                </div>
+                                <div class="preview-details">
+                                    <h3>{{ experience.title }}</h3>
+                                    <p>{{ experience.description|truncatewords:15 }}</p>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="empty-state">Belum ada pengalaman yang ditambahkan.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- divider -->
+        <div class="divider">
+            <div class="divider-track">
+                <span>Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull;</span>
+                <span>Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull; Projects &bull;</span>
+            </div>
+        </div>
+
+        <!-- PROJECTS PREVIEW -->
+        <section class="preview-section" id="projects">
+            <div class="container">
+                <div class="preview-header">
+                    <h2>Projects</h2>
+                    <a href="{% url 'main:show_projects' %}" class="project-btn">See More →</a>
+                </div>
+
+                <div class="preview-grid">
+                    <div class="preview-track">
+                        {% for project in preview_projects %}
+                            <div class="preview-card">
+                                <div class="preview-thumb">
+                                    <img src="{{ project.project_image_url }}" alt="{{ project.title }}">
+                                </div>
+                                <div class="preview-details">
+                                    <h3>{{ project.title }}</h3>
+                                    <p>{{ project.description|truncatewords:15 }}</p>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <p class="empty-state">Belum ada proyek yang ditambahkan.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="divider">
+            <div class="divider-track">
+                <span>Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull;</span>
+                <span>Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull; Skill &bull;</span>
+            </div>
+        </div>
+
+        <section class="skills", id="skills">
+            <div class="container">
+                <div class="preview-header">
+                    <h2>Skills</h2>
+                </div>
+                <div class="skill-grid">
+                    {% for skill in skill_list %}
+                    <div class="skill-button" title="{{skill.name}}">
+                        {% if skill.img_skill %}
+                            <img src="{{ skill.img_skill}}" alt="{{skill.name}}" class="skill-icon">
+                        {% endif %}
+                        <span>{{ skill.name }}</span>
+                    </div>
+                    {% empty %}
+                        <p class="empty-state">Belum ada skill yang ditambahkan.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+    </main>
+{% endblock content %}

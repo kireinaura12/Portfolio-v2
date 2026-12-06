@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Poppins:wght@400;600&family=Baloo+2:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block meta %}
+        <title>{{ name }}</title>
+    {% endblock meta %}
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <a href="{% url 'main:show_main' %}" class="brand">
+                <img class="star" src="{% static 'img/star.png' %}" alt="Star icon">
+                <span class="brand-text">{{ name }}</span>
+            </a>
+
+            {% with current=request.resolver_match.url_name %}
+            <nav class="site-nav" aria-label="Navigasi utama">
+                <a href="{% url 'main:show_main' %}"
+                class="site-nav__link{% if current == 'show_main' %} is-active{% endif %}">Profile</a>
+                <a href="{% url 'main:show_experience' %}"
+                class="site-nav__link{% if current == 'show_experience' or current == 'create_experience' or current == 'update_experience' %} is-active{% endif %}">Experience</a>
+                <a href="{% url 'main:show_projects' %}"
+                class="site-nav__link{% if current == 'show_projects' or current == 'create_project' or current == 'update_project' %} is-active{% endif %}">Projects</a>
+            </nav>
+            {% endwith %}
+
+            <div class="site-auth">
+                {% if user.is_authenticated %}
+                    <details class="user-menu">
+                        <summary class="user-menu__trigger">
+                            <span>{{ user.username }}</span>
+                            <span class="user-menu__dot" aria-hidden="true"></span>
+                        </summary>
+                        <div class="user-menu__panel">
+                            <a href="{% url 'main:logout' %}" class="user-menu__logout">
+                                Logout <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </details>
+                {% else %}
+                    <a href="{% url 'main:login' %}" class="nav-btn nav-btn--outline">Login</a>
+                    <a href="{% url 'main:register' %}" class="nav-btn nav-btn--solid">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="container messages" id="messages">
+            {% for message in messages %}
+                <p class="message message-{{ message.tags }}">{{ message }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %} {% endblock content %}
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; {% now "Y" %} {{ name }}. Fakultas Ilmu Komputer, Universitas Indonesia.</p>
+        </div>
+    </footer>
+
+    {% include 'components/toast.html' %}
+    
+    <script>
+        const box = document.getElementById("messages");
+        if (box) {
+            setTimeout(() => {
+                box.classList.add("hide");
+                setTimeout(() => box.remove(), 400);
+            }, 2500);
+        }
+
+        const userMenu = document.querySelector('.user-menu');
+        if (userMenu) {
+            document.addEventListener('click', function (event) {
+                if (!userMenu.contains(event.target)) userMenu.removeAttribute('open');
+            });
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') userMenu.removeAttribute('open');
+            });
+        }
+    </script>
+    
+</body>
+</html>
