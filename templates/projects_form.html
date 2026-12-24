@@ -1,33 +1,36 @@
 {% extends "base.html" %}
 {% block meta %}
-    <title>{% if project %}Edit{% else %}Add{% endif %} Project - {{ name }}</title>
+    <title>{% if project %}Edit{% else %}Tambah{% endif %} Proyek - {{ name }}</title>
 {% endblock meta %}
 {% block content %}
-    <main>
-        <section class="experience-section">
-            <div class="container">
-                <h1>{% if project %}Edit Project{% else %}Add New Project{% endif %}</h1>
-                <form method="post" enctype="multipart/form-data" class="project-form">
-                    {% csrf_token %}
-                    {% for field in form %}
-                        <div class="form-group">
-                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {% if field.name == "project_image" and project and project.project_image %}
-                                <img class="form-preview" src="{{ project.project_image.url }}" alt="Gambar saat ini">
-                            {% endif %}
-                            {{ field }}
-                            {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
-                            {% for error in field.errors %}
-                                <p class="form-error">{{ error }}</p>
-                            {% endfor %}
-                        </div>
-                    {% endfor %}
-                    <button type="submit" class="button">
-                        {% if project %}Simpan Perubahan{% else %}Tambah Project{% endif %}
-                    </button>
-                    <a href="{% url 'main:show_projects' %}" class="button button-secondary">Batal</a>
-                </form>
+    <main class="form-page">
+        <section class="form-card">
+            <div class="form-card__header">
+                <h1>{% if project %}Edit Proyek{% else %}Tambah Proyek Baru{% endif %}</h1>
+                <a href="{% url 'main:show_projects' %}" class="form-card__close" aria-label="Kembali ke Projects">&times;</a>
             </div>
+            <form method="post" enctype="multipart/form-data" class="project-form">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {% if field.name == "project_image" and project and project.project_image %}
+                            <img class="form-preview" src="{{ project.project_image.url }}" alt="Gambar saat ini">
+                        {% endif %}
+                        {{ field }}
+                        {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+                        {% for error in field.errors %}
+                            <p class="form-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="form-actions">
+                    <a href="{% url 'main:show_projects' %}" class="button button-muted">Batal</a>
+                    <button type="submit" class="button button-navy">
+                        {% if project %}Simpan Perubahan{% else %}Simpan{% endif %}
+                    </button>
+                </div>
+            </form>
         </section>
     </main>
 {% endblock content %}

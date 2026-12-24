@@ -6,10 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Poppins:wght@400;600&family=Baloo+2:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% block meta %}
         <title>{{ name }}</title>
+        <meta name="description" content="Personal portfolio of {{ name }}.">
     {% endblock meta %}
 </head>
 <body>
@@ -17,20 +18,20 @@
         <div class="container">
             <a href="{% url 'main:show_main' %}" class="brand">
                 <img class="star" src="{% static 'img/star.png' %}" alt="Star icon">
-                <span class="brand-text">{{ name }}</span>
+                <span class="brand-text">Portofolio</span>
             </a>
 
             {% with current=request.resolver_match.url_name %}
             <nav class="site-nav" aria-label="Navigasi utama">
                 <a href="{% url 'main:show_main' %}"
-                class="site-nav__link{% if current == 'show_main' or current == 'update_cv' %} is-active{% endif %}">Profile</a>
+                   class="site-nav__link{% if current == 'show_main' or current == 'update_cv' %} is-active{% endif %}">Profile</a>
                 <a href="{% url 'main:show_experience' %}"
-                class="site-nav__link{% if current == 'show_experience' or current == 'create_experience' or current == 'update_experience' %} is-active{% endif %}">Experience</a>
+                   class="site-nav__link{% if current == 'show_experience' or current == 'create_experience' or current == 'update_experience' %} is-active{% endif %}">Experience</a>
                 <a href="{% url 'main:show_projects' %}"
-                class="site-nav__link{% if current == 'show_projects' or current == 'create_project' or current == 'update_project' %} is-active{% endif %}">Project</a>
+                   class="site-nav__link{% if current == 'show_projects' or current == 'create_project' or current == 'update_project' %} is-active{% endif %}">Project</a>
                 {% if user.is_superuser %}
                 <a href="{% url 'main:show_skills' %}"
-                class="site-nav__link{% if current == 'show_skills' or current == 'create_skill' or current == 'update_skill' %} is-active{% endif %}">Skills</a>
+                   class="site-nav__link{% if current == 'show_skills' or current == 'create_skill' or current == 'update_skill' %} is-active{% endif %}">Skills</a>
                 {% endif %}
             </nav>
             {% endwith %}
@@ -47,7 +48,7 @@
                         <a href="{% url 'admin:main_education_changelist' %}" class="user-menu__logout">Kelola Education</a>
                         <form method="post" action="{% url 'main:logout' %}">
                             {% csrf_token %}
-                            <button type="submit" class="user-menu__logout">Logout <span aria-hidden="true">→</span></button>
+                            <button type="submit" class="user-menu__logout">Logout <span aria-hidden="true">&rarr;</span></button>
                         </form>
                     </div>
                 </details>
@@ -57,14 +58,14 @@
     </header>
 
     {% if messages %}
-        <div class="container messages" id="messages">
+        <div class="messages" id="messages" role="status" aria-live="polite">
             {% for message in messages %}
                 <p class="message message-{{ message.tags }}">{{ message }}</p>
             {% endfor %}
         </div>
     {% endif %}
 
-    {% block content %} {% endblock content %}
+    {% block content %}{% endblock content %}
 
     <footer class="site-footer">
         <div class="container">
@@ -82,13 +83,13 @@
             }, 2500);
         }
 
-        const userMenu = document.querySelector('.user-menu');
+        const userMenu = document.querySelector(".user-menu");
         if (userMenu) {
-            document.addEventListener('click', function (event) {
-                if (!userMenu.contains(event.target)) userMenu.removeAttribute('open');
+            document.addEventListener("click", function (event) {
+                if (!userMenu.contains(event.target)) userMenu.removeAttribute("open");
             });
-            document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape') userMenu.removeAttribute('open');
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") userMenu.removeAttribute("open");
             });
         }
     </script>

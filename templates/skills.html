@@ -9,10 +9,19 @@
                 <div class="project-header">
                     <h1>Skills</h1>
                     <div class="header-actions">
-                        <a href="{% url 'main:create_skill' %}" class="button project-add-button">
-                            <span aria-hidden="true">+</span>
-                            Tambah Skills
-                        </a>
+                        {% if add_form %}
+                            <button type="button"
+                                    class="button project-add-button"
+                                    popovertarget="add-skill-modal">
+                                <span aria-hidden="true">+</span>
+                                Tambah Skills
+                            </button>
+                        {% else %}
+                            <a href="{% url 'main:create_skill' %}" class="button project-add-button">
+                                <span aria-hidden="true">+</span>
+                                Tambah Skills
+                            </a>
+                        {% endif %}
                         <button type="button" id="toggle-delete" class="button button-danger" aria-pressed="false">Hapus Skill</button>
                     </div>
                 </div>
@@ -32,7 +41,7 @@
                             <form method="post" action="{% url 'main:delete_skill' skill.id %}" class="skill-delete"
                                   onsubmit="return confirm('Hapus skill ini?');">
                                 {% csrf_token %}
-                                <button type="submit" aria-label="Hapus {{ skill.name }}">X</button>
+                                <button type="submit" aria-label="Hapus {{ skill.name }}">&times;</button>
                             </form>
                         </div>
                     {% empty %}
@@ -41,15 +50,60 @@
                 </div>
             </div>
         </section>
+
+        {% if add_form %}
+            <div id="add-skill-modal"
+                 class="project-form-modal"
+                 popover="auto"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="add-skill-modal-title">
+                <button type="button"
+                        class="project-form-modal__backdrop"
+                        popovertarget="add-skill-modal"
+                        popovertargetaction="hide"
+                        aria-label="Tutup form"></button>
+                <div class="project-form-modal__content">
+                    <div class="project-form-modal__header">
+                        <h2 id="add-skill-modal-title">Tambah Skills Baru</h2>
+                        <button type="button"
+                                class="project-form-modal__close"
+                                popovertarget="add-skill-modal"
+                                popovertargetaction="hide"
+                                aria-label="Tutup form">&times;</button>
+                    </div>
+                    <form method="post"
+                          action="{% url 'main:create_skill' %}"
+                          enctype="multipart/form-data"
+                          class="project-form">
+                        {% csrf_token %}
+                        {% for field in add_form %}
+                            <div class="form-group">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+                            </div>
+                        {% endfor %}
+                        <div class="project-form-modal__actions">
+                            <button type="button"
+                                    class="button button-muted"
+                                    popovertarget="add-skill-modal"
+                                    popovertargetaction="hide">Batal</button>
+                            <button type="submit" class="button button-navy">Simpan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
     </main>
 
     <script>
-        const skillGrid = document.getElementById('skill-grid');
-        const toggleDelete = document.getElementById('toggle-delete');
-        toggleDelete.addEventListener('click', function () {
-            const deleting = skillGrid.classList.toggle('is-deleting');
-            toggleDelete.setAttribute('aria-pressed', deleting);
-            toggleDelete.textContent = deleting ? 'Selesai' : 'Hapus Skill';
+        const skillGrid = document.getElementById("skill-grid");
+        const toggleDelete = document.getElementById("toggle-delete");
+        toggleDelete.addEventListener("click", function () {
+            const deleting = skillGrid.classList.toggle("is-deleting");
+            toggleDelete.setAttribute("aria-pressed", deleting);
+            toggleDelete.textContent = deleting ? "Selesai" : "Hapus Skill";
         });
     </script>
 {% endblock content %}

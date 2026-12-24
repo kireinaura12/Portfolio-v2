@@ -2,6 +2,7 @@
 {% load static %}
 {% block meta %}
     <title>Profile - {{ name }}</title>
+    <meta name="description" content="Profile, education, experience, projects, and skills of {{ name }}.">
 {% endblock meta %}
 {% block content %}
     <main>
@@ -14,13 +15,9 @@
 
         {% include 'components/divider.html' with label='About Me' %}
 
-        <!-- PROFILE SECTION: foto di kiri, teks di kanan -->
+        <!-- PROFILE SECTION: teks di kiri, foto di kanan (sesuai mockup Web_UI_Ver._2.png) -->
         <section class="profile" id="aboutme">
             <div class="container profile-grid">
-                <div class="profile-photo">
-                    <img class="avatar" src="{% static 'img/1000213001.jpg' %}" alt="Photo of {{ name }}">
-                </div>
-
                 <div class="profile-text">
                     <p class="profile-kicker">Hello, I’m</p>
                     <h1>{{ name }}</h1>
@@ -35,19 +32,23 @@
                         <a href="mailto:kireinauralifa27@gmail.com" class="social-link">Email</a>
                     </div>
                 </div>
+
+                <div class="profile-photo">
+                    <img class="avatar" src="{% static 'img/1000213001.jpg' %}" alt="Photo of {{ name }}">
+                </div>
             </div>
         </section>
 
         <!-- EDUCATION -->
         <section class="background" id="background">
-            <div class="container background">
+            <div class="container">
                 <h2 class="background-heading">Education</h2>
 
                 <div class="education-track">
                     {% for education in educations %}
                         <div class="education-item">
                             <div class="education-marker-wrap">
-                                <span class="education-marker">✦</span>
+                                <span class="education-marker" aria-hidden="true">✦</span>
                             </div>
                             <p class="education-year">{{ education.year_range }}</p>
                             <div class="education-card">
@@ -78,13 +79,13 @@
             <div class="container">
                 <div class="preview-header">
                     <h2>Experience</h2>
-                    <a href="{% url 'main:show_experience' %}" class="project-btn">See More →</a>
+                    <a href="{% url 'main:show_experience' %}" class="project-btn">See More &rarr;</a>
                 </div>
 
                 <div class="preview-grid">
                     <div class="preview-track">
                         {% for experience in preview_experiences %}
-                            <div class="preview-card">
+                            <article class="preview-card">
                                 <div class="preview-details">
                                     <h3>{{ experience.title }}</h3>
                                     <p class="preview-meta">
@@ -100,7 +101,7 @@
                                         {% endif %}
                                     </div>
                                 {% endwith %}
-                            </div>
+                            </article>
                         {% empty %}
                             <p class="empty-state">Belum ada pengalaman yang ditambahkan.</p>
                         {% endfor %}
@@ -115,14 +116,14 @@
         <section class="preview-section" id="projects">
             <div class="container">
                 <div class="preview-header">
-                    <h2>Projects</h2>
-                    <a href="{% url 'main:show_projects' %}" class="project-btn">See More →</a>
+                    <h2>Project</h2>
+                    <a href="{% url 'main:show_projects' %}" class="project-btn">See More &rarr;</a>
                 </div>
 
                 <div class="preview-grid">
                     <div class="preview-track">
                         {% for project in preview_projects %}
-                            <div class="preview-card">
+                            <article class="preview-card">
                                 <div class="preview-details">
                                     <h3>{{ project.title }}</h3>
                                     <p class="preview-meta">{{ project.project_date|date:"F Y" }}</p>
@@ -133,7 +134,7 @@
                                         <img src="{{ project.project_image.url }}" alt="{{ project.title }}">
                                     {% endif %}
                                 </div>
-                            </div>
+                            </article>
                         {% empty %}
                             <p class="empty-state">Belum ada proyek yang ditambahkan.</p>
                         {% endfor %}
@@ -148,13 +149,15 @@
         <section class="skills" id="skills">
             <div class="container">
                 <div class="preview-header">
-                    <h2>Skills</h2>
+                    <h2>Skill</h2>
                 </div>
                 <div class="skill-grid">
                     {% for skill in skill_list %}
                         <div class="skill-button" title="{{ skill.name }}">
                             {% if skill.img_skill %}
                                 <img src="{{ skill.img_skill.url }}" alt="{{ skill.name }}" class="skill-icon">
+                            {% else %}
+                                <span class="skill-icon skill-icon--empty" aria-hidden="true"></span>
                             {% endif %}
                             <span>{{ skill.name }}</span>
                         </div>
@@ -164,6 +167,5 @@
                 </div>
             </div>
         </section>
-
     </main>
 {% endblock content %}

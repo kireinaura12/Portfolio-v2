@@ -3,29 +3,32 @@
     <title>Edit Link CV - {{ name }}</title>
 {% endblock meta %}
 {% block content %}
-    <main>
-        <section class="experience-section">
-            <div class="container">
+    <main class="form-page">
+        <section class="form-card">
+            <div class="form-card__header">
                 <h1>Edit Link CV</h1>
-                <p class="page-intro">
-                    Tempel link CV (misalnya Google Drive dengan akses “Anyone with the link”).
-                    Kosongkan kolom ini untuk menyembunyikan tombol CV di halaman Profile.
-                </p>
-                <form method="post" class="project-form">
-                    {% csrf_token %}
-                    {% for field in form %}
-                        <div class="form-group">
-                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {{ field }}
-                            {% for error in field.errors %}
-                                <p class="form-error">{{ error }}</p>
-                            {% endfor %}
-                        </div>
-                    {% endfor %}
-                    <button type="submit" class="button">Simpan Link CV</button>
-                    <a href="{% url 'main:show_main' %}" class="button button-secondary">Batal</a>
-                </form>
+                <a href="{% url 'main:show_main' %}" class="form-card__close" aria-label="Kembali ke Profile">&times;</a>
             </div>
+            <p class="form-card__intro">
+                Tempel link CV (misalnya Google Drive dengan akses “Anyone with the link”).
+                Kosongkan kolom ini untuk menyembunyikan tombol CV di halaman Profile.
+            </p>
+            <form method="post" class="project-form">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <p class="form-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="form-actions">
+                    <a href="{% url 'main:show_main' %}" class="button button-muted">Batal</a>
+                    <button type="submit" class="button button-navy">Simpan Link CV</button>
+                </div>
+            </form>
         </section>
     </main>
 {% endblock content %}

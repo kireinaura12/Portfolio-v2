@@ -1,9 +1,9 @@
 <button type="button"
-            class="button button-danger"
-            popovertarget="delete-project-{{ project.id }}"
-            aria-label="Hapus {{ project.title }}"
-            title="Hapus proyek">
-        Hapus Proyek
+        class="button project-tile__delete"
+        popovertarget="delete-project-{{ project.id }}"
+        aria-label="Hapus {{ project.title }}"
+        title="Hapus proyek">
+    Hapus
 </button>
 <div id="delete-project-{{ project.id }}"
      class="project-delete-modal"
@@ -21,15 +21,15 @@
                 class="project-delete-modal__close"
                 popovertarget="delete-project-{{ project.id }}"
                 popovertargetaction="hide"
-                aria-label="Tutup konfirmasi hapus">×</button>
-        <h2 id="delete-project-title-{{ project.id }}">Hapus Projek?</h2>
+                aria-label="Tutup konfirmasi hapus">&times;</button>
+        <h2 id="delete-project-title-{{ project.id }}">Hapus Proyek?</h2>
         <p>
             Apakah Anda yakin ingin menghapus
             <strong>{{ project.title }}</strong>?
         </p>
         <div class="project-delete-modal__actions">
             <button type="button"
-                    class="button button-secondary"
+                    class="button button-muted"
                     popovertarget="delete-project-{{ project.id }}"
                     popovertargetaction="hide">Batal</button>
             <form method="post" action="{% url 'main:delete_project' project.id %}">

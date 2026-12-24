@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block meta %}
     <title>Projects - {{ name }}</title>
+    <meta name="description" content="Selected projects built by {{ name }}.">
 {% endblock meta %}
 {% block content %}
     <main>
@@ -9,10 +10,19 @@
                 <div class="project-header">
                     <h1>Projects</h1>
                     {% if user.is_superuser %}
-                        <a href="{% url 'main:create_project' %}" class="button project-add-button">
-                            <span aria-hidden="true">+</span>
-                            Tambah Proyek
-                        </a>
+                        {% if add_form %}
+                            <button type="button"
+                                    class="button project-add-button"
+                                    popovertarget="add-project-modal">
+                                <span aria-hidden="true">+</span>
+                                Tambah Proyek
+                            </button>
+                        {% else %}
+                            <a href="{% url 'main:create_project' %}" class="button project-add-button">
+                                <span aria-hidden="true">+</span>
+                                Tambah Proyek
+                            </a>
+                        {% endif %}
                     {% endif %}
                 </div>
                 <p class="page-intro">A selection of things I’ve built, along with the tools I used to build them.</p>
@@ -47,11 +57,7 @@
                                 {% if user.is_superuser %}
                                     <div class="project-tile__admin">
                                         <a href="{% url 'main:update_project' project.id %}" class="button project-tile__edit">Edit</a>
-                                        <form method="post" action="{% url 'main:delete_project' project.id %}"
-                                              onsubmit="return confirm('Hapus project ini?');">
-                                            {% csrf_token %}
-                                            <button type="submit" class="button project-tile__delete">Hapus</button>
-                                        </form>
+                                        {% include 'components/project_delete_modal.html' with project=project %}
                                     </div>
                                 {% endif %}
                             </div>
@@ -62,5 +68,50 @@
                 </div>
             </div>
         </section>
+
+        {% if user.is_superuser and add_form %}
+            <div id="add-project-modal"
+                 class="project-form-modal"
+                 popover="auto"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="add-project-modal-title">
+                <button type="button"
+                        class="project-form-modal__backdrop"
+                        popovertarget="add-project-modal"
+                        popovertargetaction="hide"
+                        aria-label="Tutup form"></button>
+                <div class="project-form-modal__content">
+                    <div class="project-form-modal__header">
+                        <h2 id="add-project-modal-title">Tambah Proyek Baru</h2>
+                        <button type="button"
+                                class="project-form-modal__close"
+                                popovertarget="add-project-modal"
+                                popovertargetaction="hide"
+                                aria-label="Tutup form">&times;</button>
+                    </div>
+                    <form method="post"
+                          action="{% url 'main:create_project' %}"
+                          enctype="multipart/form-data"
+                          class="project-form">
+                        {% csrf_token %}
+                        {% for field in add_form %}
+                            <div class="form-group">
+                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+                            </div>
+                        {% endfor %}
+                        <div class="project-form-modal__actions">
+                            <button type="button"
+                                    class="button button-muted"
+                                    popovertarget="add-project-modal"
+                                    popovertargetaction="hide">Batal</button>
+                            <button type="submit" class="button button-navy">Simpan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% endif %}
     </main>
 {% endblock content %}
