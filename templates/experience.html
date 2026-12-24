@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block meta %}
     <title>Experience - {{ name }}</title>
-    <meta name="description" content="Work, research, and volunteer experience of {{ name }}.">
+    <meta name="description" content="Work, volunteer, and organization experience of {{ name }}.">
 {% endblock meta %}
 {% block content %}
     <main>
@@ -25,7 +25,7 @@
                         {% endif %}
                     {% endif %}
                 </div>
-                <p class="page-intro">Where I’ve worked, researched, and volunteered so far.</p>
+                <p class="page-intro">My work, volunteer, and organization experience so far.</p>
 
                 <div class="project-grid">
                     {% for experience in experiences %}

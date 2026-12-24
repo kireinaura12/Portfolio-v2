@@ -98,7 +98,10 @@
         <!-- EXPERIENCE PREVIEW -->
         <section class="preview-section" id="experience">
             <div class="container">
-                <p class="section-intro">Where I’ve worked, researched, and volunteered so far.</p>
+                <div class="preview-section-header">
+                    <p class="section-intro">My work, volunteer, and organization experience so far.</p>
+                    <a href="{% url 'main:show_experience' %}" class="project-btn">See More &rarr;</a>
+                </div>
 
                 <div class="preview-grid">
                     <div class="preview-track">
@@ -125,10 +128,6 @@
                         {% endfor %}
                     </div>
                 </div>
-
-                <div class="preview-footer">
-                    <a href="{% url 'main:show_experience' %}" class="project-btn">See More &rarr;</a>
-                </div>
             </div>
         </section>
 
@@ -141,7 +140,10 @@
         <!-- PROJECTS PREVIEW -->
         <section class="preview-section" id="projects">
             <div class="container">
-                <p class="section-intro">A selection of things I’ve built, along with the tools I used to build them.</p>
+                <div class="preview-section-header">
+                    <p class="section-intro">A selection of things I’ve built, along with the tools I used to build them.</p>
+                    <a href="{% url 'main:show_projects' %}" class="project-btn">See More &rarr;</a>
+                </div>
 
                 <div class="preview-grid">
                     <div class="preview-track">
@@ -163,10 +165,6 @@
                         {% endfor %}
                     </div>
                 </div>
-
-                <div class="preview-footer">
-                    <a href="{% url 'main:show_projects' %}" class="project-btn">See More &rarr;</a>
-                </div>
             </div>
         </section>
 
@@ -179,7 +177,9 @@
         <!-- SKILLS (public display; management is on the superuser Skills page) -->
         <section class="skills" id="skills">
             <div class="container">
-                <p class="section-intro">Tools, languages, and technologies I use to build and explore ideas.</p>
+                <div class="preview-section-header">
+                    <p class="section-intro">Tools, languages, and technologies I use to build and explore ideas.</p>
+                </div>
 
                 <div class="skill-grid">
                     {% for skill in skill_list %}
