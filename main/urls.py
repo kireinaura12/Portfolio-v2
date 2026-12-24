@@ -2,25 +2,27 @@ from django.conf import settings
 from django.urls import path
 
 from main.views import (
-    show_main,
-    show_experience,
     create_experience,
-    update_experience,
-    delete_experience,
-    show_projects,
     create_project,
-    update_project,
-    delete_project,
-    show_skills,
     create_skill,
-    update_skill,
+    delete_experience,
+    delete_project,
     delete_skill,
-    update_cv,
     login_user,
     logout_user,
+    show_experience,
+    show_main,
+    show_projects,
+    show_skills,
+    update_cv,
+    update_experience,
+    update_project,
+    update_skill,
 )
 
 app_name = "main"
+
+login_path = settings.LOGIN_PATH.strip("/")
 
 urlpatterns = [
     path("", show_main, name="show_main"),
@@ -43,6 +45,6 @@ urlpatterns = [
 
     path("cv/edit/", update_cv, name="update_cv"),
 
-    path(f"{settings.LOGIN_PATH}/", login_user, name="login"),
+    path(f"{login_path}/", login_user, name="login"),
     path("logout/", logout_user, name="logout"),
 ]
