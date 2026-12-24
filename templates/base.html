@@ -55,6 +55,7 @@
             </div>
             {% endif %}
         </div>
+        <div class="scroll-progress" aria-hidden="true"></div>
     </header>
 
     {% if messages %}
@@ -74,6 +75,7 @@
     </footer>
 
     <script src="{% static 'js/carousel.js' %}" defer></script>
+    <script src="{% static 'js/effects.js' %}" defer></script>
     <script>
         const box = document.getElementById("messages");
         if (box) {
