@@ -45,7 +45,8 @@ body {
     font-family: 'Poppins', sans-serif;
     color: var(--text);
     background-color: var(--background);
-    line-height: 1.6;
+    font-size: 1rem;
+    line-height: 1.65;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -55,34 +56,36 @@ body > main {
     flex: 1;
 }
 
-h1, h2, h3, .brand {
+h1, h2, h3, h4, .brand {
     font-family: 'Quicksand', sans-serif;
 }
 
 .container {
     width: 100%;
-    max-width: 1100px;
+    max-width: 1380px;
     margin: 0 auto;
-    padding: 1rem 1.5rem;
+    padding: 1rem clamp(1.25rem, 3vw, 2.5rem);
 }
 
 /* ---------- Hero ---------- */
 
 .hero {
-    padding: 1.5rem 0 1rem;
+    padding: 0.5rem 0;
 }
 
 .hero-wrap {
     position: relative;
     text-align: center;
-    margin: 2rem auto;
-    padding: 0 1.5rem;
+    margin: 0.5rem auto;
+    padding: 0 1rem;
 }
 
 .hero-wrap img {
     width: 100%;
-    max-width: 650px;
+    max-width: 980px;
+    max-height: 70vh;
     height: auto;
+    object-fit: contain;
     display: block;
     margin: 0 auto;
 }
@@ -101,11 +104,11 @@ h1, h2, h3, .brand {
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    padding: 1.15rem 1.5rem;
+    padding: 1.1rem clamp(1.25rem, 3vw, 2.5rem);
 }
 
 .brand {
-    font-size: 1.3rem;
+    font-size: 1.45rem;
     font-weight: 700;
     color: var(--background);
     display: flex;
@@ -132,7 +135,7 @@ h1, h2, h3, .brand {
     padding: 0.4rem 1.1rem;
     border-radius: 999px;
     color: var(--background);
-    font-size: 1.15rem;
+    font-size: 1.22rem;
     font-weight: 700;
     transition: background-color 0.2s ease, color 0.2s ease;
 }
@@ -166,7 +169,7 @@ h1, h2, h3, .brand {
     border-radius: 999px;
     background: transparent;
     color: var(--background);
-    font-size: 1.05rem;
+    font-size: 1.1rem;
     font-weight: 700;
     cursor: pointer;
     list-style: none;
@@ -215,7 +218,7 @@ h1, h2, h3, .brand {
     background: var(--card-bg);
     color: var(--text);
     font: inherit;
-    font-size: 0.9rem;
+    font-size: 0.98rem;
     font-weight: 700;
     white-space: nowrap;
     cursor: pointer;
@@ -229,13 +232,13 @@ h1, h2, h3, .brand {
 /* ---------- Profile ---------- */
 
 .profile {
-    padding: 3rem 0 2.5rem;
+    padding: 2.5rem 0 2rem;
 }
 
 .profile-grid {
     display: grid;
-    grid-template-columns: 1.3fr 1fr;
-    gap: 2.5rem;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 3rem;
     align-items: center;
 }
 
@@ -246,47 +249,62 @@ h1, h2, h3, .brand {
 }
 
 .profile-kicker {
-    font-size: 1.25rem;
+    font-size: 1.45rem;
     font-weight: 400;
     color: var(--text-muted);
 }
 
 .profile-text h1 {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Baloo 2', 'Quicksand', sans-serif;
     font-weight: 700;
-    font-size: clamp(2.5rem, 6vw, 4.2rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
+    font-size: clamp(3rem, 6.5vw, 5rem);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
 }
 
 .bio {
-    max-width: 500px;
-    margin: 0.6rem 0 0.9rem;
-    font-size: 0.95rem;
+    max-width: 560px;
+    margin: 0.65rem 0 1.1rem;
+    font-size: 1.12rem;
     color: var(--text-muted);
 }
 
 .social-links {
     display: flex;
-    gap: 0.55rem;
+    gap: 0.7rem;
     flex-wrap: wrap;
     align-items: center;
 }
 
 .social-link {
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: 0.98rem;
+    font-weight: 700;
+    font-family: 'Quicksand', sans-serif;
     color: var(--background);
     background-color: var(--alice-blue);
-    padding: 0.3rem 1.15rem;
-    border-radius: 999px;
+    padding: 0.42rem 1.35rem;
+    border-radius: 999px 999px 999px 0;
     text-align: center;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .social-link:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+}
+
+.social-link--cv {
+    background-color: var(--pearl-aqua);
+    color: var(--background);
+    padding: 0.52rem 1.7rem;
+    font-size: 1.05rem;
+    border: 2px solid var(--paper);
+    box-shadow: 0 6px 18px rgba(117, 203, 209, 0.35);
+}
+
+.social-link--cv:hover {
+    background-color: var(--accent);
+    box-shadow: 0 10px 24px rgba(242, 210, 255, 0.4);
 }
 
 .profile-photo {
@@ -302,21 +320,30 @@ h1, h2, h3, .brand {
     aspect-ratio: 1 / 1;
     object-fit: cover;
     border-radius: 50% 50% 0 50%;
-    border: 6px solid var(--paper);
+    border: 6px solid var(--alice-blue);
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
 }
 
 /* ---------- Education ---------- */
 
 .background {
-    padding: 1rem 0 3.5rem;
+    padding: 1rem 0 2.75rem;
+}
+
+.background-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
 }
 
 .background-heading {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Quicksand', sans-serif;
     font-weight: 700;
-    font-size: 1.85rem;
-    margin-bottom: 1.75rem;
+    font-size: 2.35rem;
+    margin: 0;
 }
 
 .education-track {
@@ -366,7 +393,7 @@ h1, h2, h3, .brand {
 
 .education-year {
     font-weight: 600;
-    font-size: 0.95rem;
+    font-size: 1.1rem;
     margin-bottom: 1rem;
     color: var(--text);
 }
@@ -375,7 +402,7 @@ h1, h2, h3, .brand {
     text-align: left;
     background-color: var(--card-bg);
     color: var(--text);
-    border-radius: var(--radius);
+    border-radius: var(--radius) var(--radius) 0 var(--radius);
     padding: 1.35rem;
     flex: 1;
     display: flex;
@@ -384,13 +411,14 @@ h1, h2, h3, .brand {
 }
 
 .education-card-header h4 {
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
     margin-bottom: 0.15rem;
 }
 
 .education-major {
-    font-size: 0.9rem;
+    font-size: 1.05rem;
     color: var(--text-muted);
 }
 
@@ -402,47 +430,41 @@ h1, h2, h3, .brand {
     margin-top: auto;
 }
 
-.education-card-body:empty {
-    display: none;
+.education-card-body--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--placeholder);
+    color: var(--card-bg);
+    font-size: 0.98rem;
+    font-weight: 600;
 }
 
-/* ---------- Divider (marquee) ---------- */
+.education-card-body:empty {
+    background: var(--placeholder);
+}
+
+/* ---------- Divider (static centered title) ---------- */
 
 .divider {
     background-color: var(--accent);
-    padding: 0.7rem 0;
-    overflow: hidden;
-    white-space: nowrap;
+    padding: 0.85rem 0;
+    text-align: center;
 }
 
-.divider-track {
-    display: flex;
-    width: max-content;
-    animation: scroll-left 18s linear infinite;
+.divider .container {
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
-.divider-set {
-    display: flex;
-}
-
-.divider-track span {
+.divider__title {
+    margin: 0;
     color: var(--background);
     font-family: 'Quicksand', sans-serif;
-    font-size: 1.15rem;
+    font-size: 1.6rem;
     font-weight: 700;
-    padding-right: 0.65rem;
-    white-space: nowrap;
-}
-
-@keyframes scroll-left {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-50%); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .divider-track {
-        animation: none;
-    }
+    line-height: 1.2;
+    letter-spacing: 0.01em;
 }
 
 /* ---------- Carousel ---------- */
@@ -459,7 +481,7 @@ h1, h2, h3, .brand {
     display: flex;
     width: 100%;
     height: 100%;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
 }
 
@@ -550,11 +572,12 @@ h1, h2, h3, .brand {
     gap: 0.45rem;
     background-color: var(--button-secondary);
     color: var(--background);
-    padding: 0.4rem 1.25rem;
-    border-radius: 999px;
+    padding: 0.55rem 1.6rem;
+    border-radius: 999px 999px 0 999px;
     width: fit-content;
+    font-family: 'Quicksand', sans-serif;
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 1.05rem;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -570,13 +593,13 @@ h1, h2, h3, .brand {
     gap: 0.4rem;
     height: fit-content;
     border: 0;
-    border-radius: 999px;
-    padding: 0.55rem 1.25rem;
+    border-radius: 999px 999px 0 999px;
+    padding: 0.62rem 1.45rem;
     background: var(--button-secondary);
     color: var(--background);
     cursor: pointer;
-    font: inherit;
-    font-size: 0.9rem;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.02rem;
     font-weight: 700;
     text-decoration: none;
     transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
@@ -610,33 +633,34 @@ h1, h2, h3, .brand {
 /* ---------- Preview (Experience & Projects on Profile page) ---------- */
 
 .preview-section {
-    padding: 3rem 0;
+    padding: 2.25rem 0 2.5rem;
 }
 
-.preview-header {
+.section-intro {
+    max-width: 760px;
+    margin: 0 auto 1.75rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 1.12rem;
+}
+
+.preview-footer {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1.5rem;
-    gap: 1rem;
-}
-
-.preview-header h2 {
-    font-family: 'Poppins', sans-serif;
-    font-weight: 700;
-    font-size: 2rem;
+    justify-content: center;
+    margin-top: 1.75rem;
 }
 
 .preview-track {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    align-items: stretch;
+    gap: 1.75rem;
 }
 
 .preview-card {
     display: flex;
     flex-direction: column;
-    border-radius: var(--radius);
+    border-radius: var(--radius) var(--radius) 0 var(--radius);
     overflow: hidden;
     background-color: var(--card-bg);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
@@ -653,25 +677,27 @@ h1, h2, h3, .brand {
 }
 
 .preview-details h3 {
-    margin-bottom: 0.15rem;
-    font-family: 'Poppins', sans-serif;
-    font-size: 1.15rem;
+    margin-bottom: 0.2rem;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.4rem;
     font-weight: 700;
 }
 
 .preview-meta {
-    font-size: 0.78rem;
+    font-size: 0.92rem;
     font-weight: 600;
     color: var(--text-muted);
     margin-bottom: 0.5rem;
 }
 
 .preview-details p {
-    font-size: 0.88rem;
-    line-height: 1.45;
+    font-size: 1rem;
+    line-height: 1.55;
 }
 
 .preview-thumb {
+    position: relative;
+    flex-shrink: 0;
     aspect-ratio: 16 / 10;
     overflow: hidden;
     margin: auto 1.1rem 1.1rem;
@@ -683,7 +709,10 @@ h1, h2, h3, .brand {
     background: var(--placeholder);
 }
 
-.preview-thumb > img {
+.preview-thumb > img,
+.preview-thumb > .carousel {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -692,13 +721,17 @@ h1, h2, h3, .brand {
 
 .empty-state {
     color: var(--text-muted);
-    font-size: 0.95rem;
+    font-size: 1.05rem;
 }
 
 /* ---------- Skills ---------- */
 
 .skills {
-    padding: 3rem 0 4rem;
+    padding: 2.25rem 0 3rem;
+}
+
+.skills .skill-grid {
+    justify-content: center;
 }
 
 .skill-grid {
@@ -721,9 +754,9 @@ h1, h2, h3, .brand {
     gap: 0.7rem;
     padding: 0.4rem 1.4rem 0.4rem 0.45rem;
     background: var(--button-secondary);
-    font-family: 'Poppins', sans-serif;
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.22rem;
+    font-weight: 700;
     color: var(--background);
     border-radius: 999px;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -790,7 +823,7 @@ a.skill-button:hover {
 
 .projects,
 .experience-section {
-    padding: 3.5rem 0 4.5rem;
+    padding: 2.75rem 0 3.5rem;
 }
 
 .project-header {
@@ -805,9 +838,9 @@ a.skill-button:hover {
 
 .project-header h1,
 .experience-section h1 {
-    font-family: 'Poppins', sans-serif;
+    font-family: 'Quicksand', sans-serif;
     font-weight: 700;
-    font-size: clamp(2.5rem, 6vw, 4.25rem);
+    font-size: clamp(2.85rem, 6vw, 4.6rem);
     line-height: 1.08;
     margin-bottom: 0;
 }
@@ -825,10 +858,10 @@ a.skill-button:hover {
 }
 
 .page-intro {
-    max-width: 640px;
+    max-width: 720px;
     margin-bottom: 2.25rem;
     color: var(--text-muted);
-    font-size: 0.95rem;
+    font-size: 1.12rem;
 }
 
 .project-grid {
@@ -846,12 +879,12 @@ a.skill-button:hover {
 }
 
 .tool-chip {
-    padding: 0.12rem 0.8rem;
+    padding: 0.18rem 0.95rem;
     border-radius: 999px;
     background: var(--alice-blue);
     color: var(--background);
     font-family: 'Quicksand', sans-serif;
-    font-size: 0.8rem;
+    font-size: 0.92rem;
     font-weight: 700;
 }
 
@@ -862,7 +895,7 @@ a.skill-button:hover {
     gap: 1rem;
     padding: 0.85rem 0.85rem 1.1rem;
     background: var(--card-bg);
-    border-radius: 24px;
+    border-radius: 24px 24px 0 24px;
     color: var(--text);
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
@@ -894,23 +927,23 @@ a.skill-button:hover {
 }
 
 .project-tile__title {
-    margin-bottom: 0.15rem;
-    font-family: 'Poppins', sans-serif;
-    font-size: 1.55rem;
+    margin-bottom: 0.2rem;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.85rem;
     font-weight: 700;
     line-height: 1.2;
 }
 
 .project-tile__date {
-    margin-bottom: 0.35rem;
-    font-size: 0.8rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.94rem;
     font-weight: 600;
     color: var(--text-muted);
 }
 
 .project-tile__desc {
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: 1.02rem;
+    line-height: 1.58;
     display: -webkit-box;
     -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
@@ -943,7 +976,7 @@ a.skill-button:hover {
 .project-tile__admin .button {
     width: 100%;
     text-align: center;
-    font-size: 0.88rem;
+    font-size: 0.98rem;
 }
 
 .project-tile__edit {
@@ -971,7 +1004,7 @@ a.skill-button:hover {
     padding: 2rem;
     background: var(--accent);
     color: var(--background);
-    border-radius: 28px;
+    border-radius: 28px 28px 0 28px;
     box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, 0.4);
 }
 
@@ -984,17 +1017,18 @@ a.skill-button:hover {
 }
 
 .form-card h1,
-.project-form-modal__content h2 {
+.project-form-modal__content h2,
+.project-delete-modal__content h2 {
     margin: 0;
-    font-family: 'Poppins', sans-serif;
-    font-size: 1.5rem;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.75rem;
     font-weight: 700;
     line-height: 1.2;
     color: var(--background);
 }
 
 .form-card__intro {
-    font-size: 0.9rem;
+    font-size: 1rem;
     color: rgba(12, 13, 69, 0.82);
     margin: -0.6rem 0 1.25rem;
 }
@@ -1042,8 +1076,8 @@ a.skill-button:hover {
 
 .form-group label {
     display: block;
-    margin-bottom: 0.35rem;
-    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--background);
 }
@@ -1058,7 +1092,7 @@ a.skill-button:hover {
     background: #FFFFFF;
     color: var(--background);
     font: inherit;
-    font-size: 0.92rem;
+    font-size: 1rem;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -1081,16 +1115,65 @@ a.skill-button:hover {
 }
 
 .form-hint {
-    font-size: 0.78rem;
+    font-size: 0.88rem;
     color: rgba(12, 13, 69, 0.72);
     margin-top: 0.3rem;
 }
 
 .form-error {
     color: #8A1C1C;
-    font-size: 0.82rem;
+    font-size: 0.92rem;
     font-weight: 600;
     margin-top: 0.3rem;
+}
+
+/* Selectable skill pill checkboxes inside ProjectForm */
+.skill-checkbox-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    list-style: none;
+}
+
+.skill-checkbox-list > div,
+.skill-checkbox-list > li {
+    margin: 0;
+}
+
+.skill-checkbox-list label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: var(--background);
+    font-size: 0.96rem;
+    font-weight: 600;
+    border: 2px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.skill-checkbox-list label:hover {
+    border-color: var(--pearl-aqua);
+}
+
+.skill-checkbox-list input[type="checkbox"] {
+    width: auto;
+    padding: 0;
+    margin: 0;
+    accent-color: var(--deep-navy);
+    cursor: pointer;
+}
+
+.skill-checkbox-list label:has(input[type="checkbox"]:checked) {
+    background: var(--pearl-aqua);
+    border-color: var(--deep-navy);
+    color: var(--deep-navy);
 }
 
 .form-preview {
@@ -1119,7 +1202,7 @@ a.skill-button:hover {
     border-radius: 12px;
     cursor: pointer;
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
 }
 
 .existing-image img {
@@ -1207,7 +1290,7 @@ a.skill-button:hover {
     padding: 2rem;
     background: var(--accent);
     border: 0;
-    border-radius: 28px;
+    border-radius: 28px 28px 0 28px;
     color: var(--background);
     box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, 0.45);
 }
@@ -1222,7 +1305,7 @@ a.skill-button:hover {
 
 .project-delete-modal__content p {
     margin-top: 0.6rem;
-    font-size: 0.95rem;
+    font-size: 1.05rem;
     color: rgba(12, 13, 69, 0.88);
 }
 
@@ -1259,7 +1342,7 @@ a.skill-button:hover {
     background: #e6f7ec;
     color: #1d6b3a;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: 1rem;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
     text-align: center;
 }
@@ -1274,7 +1357,7 @@ a.skill-button:hover {
 .site-footer {
     padding: 1.35rem 1.5rem;
     color: var(--background);
-    font-size: 0.88rem;
+    font-size: 0.98rem;
     font-weight: 600;
     background-color: var(--accent);
 }
@@ -1319,12 +1402,12 @@ a.skill-button:hover {
     }
 
     .site-nav__link {
-        padding: 0.3rem 0.6rem;
-        font-size: 0.76rem;
+        padding: 0.35rem 0.65rem;
+        font-size: 0.85rem;
     }
 
     .user-menu__trigger {
-        font-size: 0.72rem;
+        font-size: 0.82rem;
         padding: 0.3rem 0.75rem;
     }
 
@@ -1344,7 +1427,7 @@ a.skill-button:hover {
     }
 
     .profile-text h1 {
-        font-size: 2.3rem;
+        font-size: 2.65rem;
     }
 
     .education-track {
@@ -1356,14 +1439,9 @@ a.skill-button:hover {
         display: none;
     }
 
-    .preview-header h2 {
-        font-size: 1.4rem;
-    }
-
-    .preview-header .project-btn {
-        font-size: 0.75rem;
-        padding: 0.32rem 0.85rem;
-        flex-shrink: 0;
+    .section-intro {
+        font-size: 0.96rem;
+        margin-bottom: 1.25rem;
     }
 
     /* Clean horizontal scroll-snap carousel — works for 1, 2, or 3+ items */
@@ -1388,7 +1466,7 @@ a.skill-button:hover {
     }
 
     .skill-button {
-        font-size: 0.92rem;
+        font-size: 1rem;
     }
 
     .project-header {
@@ -1442,7 +1520,7 @@ a.skill-button:hover {
 
     .site-footer {
         padding: 0.9rem 1rem;
-        font-size: 0.78rem;
+        font-size: 0.88rem;
         text-align: center;
     }
 }
