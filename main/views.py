@@ -62,6 +62,8 @@ def show_projects(request):
         "name": NAME,
         "projects": Projects.objects.order_by("-project_date", "title"),
     }
+    if is_owner(request.user):
+        context["add_form"] = ProjectForm()
     return render(request, "projects.html", context)
 
 
@@ -70,6 +72,8 @@ def show_experience(request):
         "name": NAME,
         "experiences": Experience.objects.prefetch_related("images").order_by("-started_at"),
     }
+    if is_owner(request.user):
+        context["add_form"] = ExperienceForm()
     return render(request, "experience.html", context)
 
 
@@ -142,7 +146,12 @@ def delete_experience(request, experience_id):
 # ---------------------------------------------------------------------------
 @superuser_required
 def show_skills(request):
-    return render(request, "skills.html", {"name": NAME, "skills": Skill.objects.all()})
+    context = {
+        "name": NAME,
+        "skills": Skill.objects.all(),
+        "add_form": SkillForm(),
+    }
+    return render(request, "skills.html", context)
 
 
 @superuser_required
