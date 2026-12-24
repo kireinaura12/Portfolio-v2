@@ -1,29 +1,54 @@
 {% extends "base.html" %}
 {% block meta %}
-    <title>{% if experience %}Edit{% else %}Add{% endif %} Experience - {{ name }}</title>
+    <title>{% if experience %}Edit{% else %}Tambah{% endif %} Experience - {{ name }}</title>
 {% endblock meta %}
 {% block content %}
-    <main>
-        <section class="experience-section">
-            <div class="container">
-                <h1>{% if experience %}Edit Experience{% else %}Add New Experience{% endif %}</h1>
-                <form method="post" class="project-form">
-                    {% csrf_token %}
-                    {% for field in form %}
+    <main class="form-page">
+        <section class="form-card">
+            <div class="form-card__header">
+                <h1>{% if experience %}Edit Experience{% else %}Tambah Experience Baru{% endif %}</h1>
+                <a href="{% url 'main:show_experience' %}" class="form-card__close" aria-label="Kembali ke Experience">&times;</a>
+            </div>
+            <form method="post" enctype="multipart/form-data" class="project-form">
+                {% csrf_token %}
+                {% for field in form %}
+                    {% if field.name != "remove_images" %}
                         <div class="form-group">
                             <label for="{{ field.id_for_label }}">{{ field.label }}</label>
                             {{ field }}
+                            {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
                             {% for error in field.errors %}
                                 <p class="form-error">{{ error }}</p>
                             {% endfor %}
                         </div>
-                    {% endfor %}
-                    <button type="submit" class="button">
-                        {% if experience %}Simpan Perubahan{% else %}Tambah Pengalaman{% endif %}
+                    {% endif %}
+                {% endfor %}
+
+                {% if experience %}
+                    {% with images=experience.images.all %}
+                        {% if images %}
+                            <div class="form-group">
+                                <label>Foto saat ini (centang untuk menghapus)</label>
+                                <div class="existing-images">
+                                    {% for img in images %}
+                                        <label class="existing-image">
+                                            <img src="{{ img.image.url }}" alt="">
+                                            <span><input type="checkbox" name="remove_images" value="{{ img.pk }}"> Hapus</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                {% endif %}
+
+                <div class="form-actions">
+                    <a href="{% url 'main:show_experience' %}" class="button button-muted">Batal</a>
+                    <button type="submit" class="button button-navy">
+                        {% if experience %}Simpan Perubahan{% else %}Simpan{% endif %}
                     </button>
-                    <a href="{% url 'main:show_experience' %}" class="button button-secondary">Batal</a>
-                </form>
-            </div>
+                </div>
+            </form>
         </section>
     </main>
 {% endblock content %}

@@ -1,0 +1,13 @@
+{% comment %}
+Pemakaian: {% include 'components/carousel.html' with images=queryset alt="teks alt" %}
+Setiap item harus punya field .image
+{% endcomment %}
+<div class="carousel" data-carousel>
+    <div class="carousel__track">
+        {% for item in images %}
+            <div class="carousel__slide">
+                <img src="{{ item.image.url }}" alt="{{ alt }}" loading="lazy">
+            </div>
+        {% endfor %}
+    </div>
+</div>

@@ -1,8 +1,36 @@
 {% extends "base.html" %}
+{% block meta %}
+    <title>{% if skill %}Edit{% else %}Tambah{% endif %} Skill - {{ name }}</title>
+{% endblock meta %}
 {% block content %}
-<form method="post">
-    {% csrf_token %}
-    {{ form }}
-    <button type="submit">Simpan</button>
-</form>
+    <main class="form-page">
+        <section class="form-card">
+            <div class="form-card__header">
+                <h1>{% if skill %}Edit Skill{% else %}Tambah Skills Baru{% endif %}</h1>
+                <a href="{% url 'main:show_skills' %}" class="form-card__close" aria-label="Kembali ke Skills">&times;</a>
+            </div>
+            <form method="post" enctype="multipart/form-data" class="project-form">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {% if field.name == "img_skill" and skill and skill.img_skill %}
+                            <img class="form-preview" src="{{ skill.img_skill.url }}" alt="Logo saat ini">
+                        {% endif %}
+                        {{ field }}
+                        {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+                        {% for error in field.errors %}
+                            <p class="form-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                <div class="form-actions">
+                    <a href="{% url 'main:show_skills' %}" class="button button-muted">Batal</a>
+                    <button type="submit" class="button button-navy">
+                        {% if skill %}Simpan Perubahan{% else %}Simpan{% endif %}
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
 {% endblock content %}

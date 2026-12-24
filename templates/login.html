@@ -3,30 +3,31 @@
     <title>Login - {{ name }}</title>
 {% endblock meta %}
 {% block content %}
-    <main>
-        <section class="experience-section">
-            <div class="container">
+    <main class="form-page">
+        <section class="form-card">
+            <div class="form-card__header">
                 <h1>Login</h1>
-                {% for message in messages %}
-                    <p class="form-message">{{ message }}</p>
-                {% endfor %}
-                <form method="post" action="{% url 'main:login' %}" class="project-form">
-                    {% csrf_token %}
-                    {% for field in form %}
-                        <div class="form-group">
-                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                            {{ field }}
-                            {% for error in field.errors %}
-                                <p class="form-error">{{ error }}</p>
-                            {% endfor %}
-                        </div>
-                    {% endfor %}
-                    {% for error in form.non_field_errors %}
-                        <p class="form-error">{{ error }}</p>
-                    {% endfor %}
-                    <button type="submit" class="button">Login</button>
-                </form>
+                <a href="{% url 'main:show_main' %}" class="form-card__close" aria-label="Kembali ke Profile">&times;</a>
             </div>
+            <form method="post" action="{% url 'main:login' %}" class="project-form">
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <p class="form-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <p class="form-error">{{ error }}</p>
+                {% endfor %}
+                <div class="form-actions">
+                    <a href="{% url 'main:show_main' %}" class="button button-muted">Batal</a>
+                    <button type="submit" class="button button-navy">Login</button>
+                </div>
+            </form>
         </section>
     </main>
 {% endblock content %}

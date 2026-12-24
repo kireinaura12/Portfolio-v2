@@ -6,10 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Poppins:wght@400;600&family=Baloo+2:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% block meta %}
         <title>{{ name }}</title>
+        <meta name="description" content="Personal portfolio of {{ name }}.">
     {% endblock meta %}
 </head>
 <body>
@@ -17,59 +18,62 @@
         <div class="container">
             <a href="{% url 'main:show_main' %}" class="brand">
                 <img class="star" src="{% static 'img/star.png' %}" alt="Star icon">
-                <span class="brand-text">{{ name }}</span>
+                <span class="brand-text">Portofolio</span>
             </a>
 
             {% with current=request.resolver_match.url_name %}
             <nav class="site-nav" aria-label="Navigasi utama">
                 <a href="{% url 'main:show_main' %}"
-                class="site-nav__link{% if current == 'show_main' %} is-active{% endif %}">Profile</a>
+                   class="site-nav__link{% if current == 'show_main' or current == 'update_cv' %} is-active{% endif %}">Profile</a>
                 <a href="{% url 'main:show_experience' %}"
-                class="site-nav__link{% if current == 'show_experience' or current == 'create_experience' or current == 'update_experience' %} is-active{% endif %}">Experience</a>
+                   class="site-nav__link{% if current == 'show_experience' or current == 'create_experience' or current == 'update_experience' %} is-active{% endif %}">Experience</a>
                 <a href="{% url 'main:show_projects' %}"
-                class="site-nav__link{% if current == 'show_projects' or current == 'create_project' or current == 'update_project' %} is-active{% endif %}">Projects</a>
+                   class="site-nav__link{% if current == 'show_projects' or current == 'create_project' or current == 'update_project' %} is-active{% endif %}">Project</a>
+                {% if user.is_superuser %}
+                <a href="{% url 'main:show_skills' %}"
+                   class="site-nav__link{% if current == 'show_skills' or current == 'create_skill' or current == 'update_skill' %} is-active{% endif %}">Skills</a>
+                {% endif %}
             </nav>
             {% endwith %}
 
+            {# Pengunjung biasa tidak melihat apa pun di sini. Menu hanya muncul saat admin mode (superuser login). #}
+            {% if user.is_superuser %}
             <div class="site-auth">
-                {% if user.is_authenticated %}
-                    <details class="user-menu">
-                        <summary class="user-menu__trigger">
-                            <span>{{ user.username }}</span>
-                            <span class="user-menu__dot" aria-hidden="true"></span>
-                        </summary>
-                        <div class="user-menu__panel">
-                            <a href="{% url 'main:logout' %}" class="user-menu__logout">
-                                Logout <span aria-hidden="true">→</span>
-                            </a>
-                        </div>
-                    </details>
-                {% else %}
-                    <a href="{% url 'main:login' %}" class="nav-btn nav-btn--outline">Login</a>
-                    <a href="{% url 'main:register' %}" class="nav-btn nav-btn--solid">Register</a>
-                {% endif %}
+                <details class="user-menu">
+                    <summary class="user-menu__trigger">
+                        <span>Admin mode</span>
+                    </summary>
+                    <div class="user-menu__panel">
+                        <a href="{% url 'main:update_cv' %}" class="user-menu__logout">Edit link CV</a>
+                        <a href="{% url 'admin:main_education_changelist' %}" class="user-menu__logout">Kelola Education</a>
+                        <form method="post" action="{% url 'main:logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="user-menu__logout">Logout <span aria-hidden="true">&rarr;</span></button>
+                        </form>
+                    </div>
+                </details>
             </div>
+            {% endif %}
         </div>
     </header>
 
     {% if messages %}
-        <div class="container messages" id="messages">
+        <div class="messages" id="messages" role="status" aria-live="polite">
             {% for message in messages %}
                 <p class="message message-{{ message.tags }}">{{ message }}</p>
             {% endfor %}
         </div>
     {% endif %}
 
-    {% block content %} {% endblock content %}
+    {% block content %}{% endblock content %}
 
     <footer class="site-footer">
         <div class="container">
-            <p>&copy; {% now "Y" %} {{ name }}. Fakultas Ilmu Komputer, Universitas Indonesia.</p>
+            <p>&copy; {% now "Y" %} {{ name }}.</p>
         </div>
     </footer>
 
-    {% include 'components/toast.html' %}
-    
+    <script src="{% static 'js/carousel.js' %}" defer></script>
     <script>
         const box = document.getElementById("messages");
         if (box) {
@@ -79,16 +83,15 @@
             }, 2500);
         }
 
-        const userMenu = document.querySelector('.user-menu');
+        const userMenu = document.querySelector(".user-menu");
         if (userMenu) {
-            document.addEventListener('click', function (event) {
-                if (!userMenu.contains(event.target)) userMenu.removeAttribute('open');
+            document.addEventListener("click", function (event) {
+                if (!userMenu.contains(event.target)) userMenu.removeAttribute("open");
             });
-            document.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape') userMenu.removeAttribute('open');
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") userMenu.removeAttribute("open");
             });
         }
     </script>
-    
 </body>
 </html>
