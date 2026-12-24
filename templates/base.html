@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&family=Poppins:wght@400;600;700&family=Baloo+2:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     {% block meta %}
         <title>{{ name }}</title>
@@ -18,17 +18,17 @@
         <div class="container">
             <a href="{% url 'main:show_main' %}" class="brand">
                 <img class="star" src="{% static 'img/star.png' %}" alt="Star icon">
-                <span class="brand-text">Portofolio</span>
+                <span class="brand-text">Portfolio</span>
             </a>
 
             {% with current=request.resolver_match.url_name %}
-            <nav class="site-nav" aria-label="Navigasi utama">
+            <nav class="site-nav" aria-label="Main navigation">
                 <a href="{% url 'main:show_main' %}"
                    class="site-nav__link{% if current == 'show_main' or current == 'update_cv' %} is-active{% endif %}">Profile</a>
                 <a href="{% url 'main:show_experience' %}"
                    class="site-nav__link{% if current == 'show_experience' or current == 'create_experience' or current == 'update_experience' %} is-active{% endif %}">Experience</a>
                 <a href="{% url 'main:show_projects' %}"
-                   class="site-nav__link{% if current == 'show_projects' or current == 'create_project' or current == 'update_project' %} is-active{% endif %}">Project</a>
+                   class="site-nav__link{% if current == 'show_projects' or current == 'create_project' or current == 'update_project' %} is-active{% endif %}">Projects</a>
                 {% if user.is_superuser %}
                 <a href="{% url 'main:show_skills' %}"
                    class="site-nav__link{% if current == 'show_skills' or current == 'create_skill' or current == 'update_skill' %} is-active{% endif %}">Skills</a>
@@ -36,7 +36,7 @@
             </nav>
             {% endwith %}
 
-            {# Pengunjung biasa tidak melihat apa pun di sini. Menu hanya muncul saat admin mode (superuser login). #}
+            {# Regular visitors see nothing here. Menu only appears in admin mode (superuser login). #}
             {% if user.is_superuser %}
             <div class="site-auth">
                 <details class="user-menu">
@@ -44,8 +44,8 @@
                         <span>Admin mode</span>
                     </summary>
                     <div class="user-menu__panel">
-                        <a href="{% url 'main:update_cv' %}" class="user-menu__logout">Edit link CV</a>
-                        <a href="{% url 'admin:main_education_changelist' %}" class="user-menu__logout">Kelola Education</a>
+                        <a href="{% url 'main:update_cv' %}" class="user-menu__logout">Edit CV link</a>
+                        <a href="{% url 'admin:main_education_changelist' %}" class="user-menu__logout">Manage Education</a>
                         <form method="post" action="{% url 'main:logout' %}">
                             {% csrf_token %}
                             <button type="submit" class="user-menu__logout">Logout <span aria-hidden="true">&rarr;</span></button>

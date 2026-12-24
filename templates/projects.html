@@ -15,12 +15,12 @@
                                     class="button project-add-button"
                                     popovertarget="add-project-modal">
                                 <span aria-hidden="true">+</span>
-                                Tambah Proyek
+                                Add Project
                             </button>
                         {% else %}
                             <a href="{% url 'main:create_project' %}" class="button project-add-button">
                                 <span aria-hidden="true">+</span>
-                                Tambah Proyek
+                                Add Project
                             </a>
                         {% endif %}
                     {% endif %}
@@ -52,18 +52,82 @@
                             <div class="project-tile__actions">
                                 {% if project.project_url %}
                                     <a href="{{ project.project_url }}" class="button project-tile__link"
-                                       target="_blank" rel="noopener noreferrer">Lihat Project</a>
+                                       target="_blank" rel="noopener noreferrer">View Project</a>
                                 {% endif %}
                                 {% if user.is_superuser %}
                                     <div class="project-tile__admin">
-                                        <a href="{% url 'main:update_project' project.id %}" class="button project-tile__edit">Edit</a>
+                                        {% if project.edit_form %}
+                                            <button type="button"
+                                                    class="button project-tile__edit"
+                                                    popovertarget="edit-project-{{ project.id }}">Edit</button>
+                                        {% else %}
+                                            <a href="{% url 'main:update_project' project.id %}" class="button project-tile__edit">Edit</a>
+                                        {% endif %}
                                         {% include 'components/project_delete_modal.html' with project=project %}
                                     </div>
                                 {% endif %}
                             </div>
                         </article>
+
+                        {% if user.is_superuser and project.edit_form %}
+                            <div id="edit-project-{{ project.id }}"
+                                 class="project-form-modal"
+                                 popover="auto"
+                                 role="dialog"
+                                 aria-modal="true"
+                                 aria-labelledby="edit-project-modal-title-{{ project.id }}">
+                                <button type="button"
+                                        class="project-form-modal__backdrop"
+                                        popovertarget="edit-project-{{ project.id }}"
+                                        popovertargetaction="hide"
+                                        aria-label="Close form"></button>
+                                <div class="project-form-modal__content">
+                                    <div class="project-form-modal__header">
+                                        <h2 id="edit-project-modal-title-{{ project.id }}">Edit Project</h2>
+                                        <button type="button"
+                                                class="project-form-modal__close"
+                                                popovertarget="edit-project-{{ project.id }}"
+                                                popovertargetaction="hide"
+                                                aria-label="Close form">&times;</button>
+                                    </div>
+                                    <form method="post"
+                                          action="{% url 'main:update_project' project.id %}"
+                                          enctype="multipart/form-data"
+                                          class="project-form">
+                                        {% csrf_token %}
+                                        {% for field in project.edit_form %}
+                                            <div class="form-group">
+                                                {% if field.name == "skills" %}
+                                                    <label>{{ field.label }}</label>
+                                                    {% if field.field.queryset %}
+                                                        {{ field }}
+                                                        {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+                                                    {% else %}
+                                                        <p class="form-hint">No skills saved yet — add them directly in the field below.</p>
+                                                    {% endif %}
+                                                {% else %}
+                                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                                    {% if field.name == "project_image" and project.project_image %}
+                                                        <img class="form-preview" src="{{ project.project_image.url }}" alt="Current image">
+                                                    {% endif %}
+                                                    {{ field }}
+                                                    {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+                                                {% endif %}
+                                            </div>
+                                        {% endfor %}
+                                        <div class="project-form-modal__actions">
+                                            <button type="button"
+                                                    class="button button-muted"
+                                                    popovertarget="edit-project-{{ project.id }}"
+                                                    popovertargetaction="hide">Cancel</button>
+                                            <button type="submit" class="button button-navy">Save Changes</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endif %}
                     {% empty %}
-                        <p class="empty-state">Belum ada proyek yang ditambahkan.</p>
+                        <p class="empty-state">No projects added yet.</p>
                     {% endfor %}
                 </div>
             </div>
@@ -80,15 +144,15 @@
                         class="project-form-modal__backdrop"
                         popovertarget="add-project-modal"
                         popovertargetaction="hide"
-                        aria-label="Tutup form"></button>
+                        aria-label="Close form"></button>
                 <div class="project-form-modal__content">
                     <div class="project-form-modal__header">
-                        <h2 id="add-project-modal-title">Tambah Proyek Baru</h2>
+                        <h2 id="add-project-modal-title">Add New Project</h2>
                         <button type="button"
                                 class="project-form-modal__close"
                                 popovertarget="add-project-modal"
                                 popovertargetaction="hide"
-                                aria-label="Tutup form">&times;</button>
+                                aria-label="Close form">&times;</button>
                     </div>
                     <form method="post"
                           action="{% url 'main:create_project' %}"
@@ -97,17 +161,27 @@
                         {% csrf_token %}
                         {% for field in add_form %}
                             <div class="form-group">
-                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-                                {{ field }}
-                                {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+                                {% if field.name == "skills" %}
+                                    <label>{{ field.label }}</label>
+                                    {% if field.field.queryset %}
+                                        {{ field }}
+                                        {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+                                    {% else %}
+                                        <p class="form-hint">No skills saved yet — add them directly in the field below.</p>
+                                    {% endif %}
+                                {% else %}
+                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+                                {% endif %}
                             </div>
                         {% endfor %}
                         <div class="project-form-modal__actions">
                             <button type="button"
                                     class="button button-muted"
                                     popovertarget="add-project-modal"
-                                    popovertargetaction="hide">Batal</button>
-                            <button type="submit" class="button button-navy">Simpan</button>
+                                    popovertargetaction="hide">Cancel</button>
+                            <button type="submit" class="button button-navy">Save</button>
                         </div>
                     </form>
                 </div>

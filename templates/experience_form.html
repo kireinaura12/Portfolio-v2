@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% block meta %}
-    <title>{% if experience %}Edit{% else %}Tambah{% endif %} Experience - {{ name }}</title>
+    <title>{% if experience %}Edit{% else %}Add{% endif %} Experience - {{ name }}</title>
 {% endblock meta %}
 {% block content %}
     <main class="form-page">
         <section class="form-card">
             <div class="form-card__header">
-                <h1>{% if experience %}Edit Experience{% else %}Tambah Experience Baru{% endif %}</h1>
-                <a href="{% url 'main:show_experience' %}" class="form-card__close" aria-label="Kembali ke Experience">&times;</a>
+                <h1>{% if experience %}Edit Experience{% else %}Add New Experience{% endif %}</h1>
+                <a href="{% url 'main:show_experience' %}" class="form-card__close" aria-label="Back to Experience">&times;</a>
             </div>
             <form method="post" enctype="multipart/form-data" class="project-form">
                 {% csrf_token %}
@@ -28,12 +28,12 @@
                     {% with images=experience.images.all %}
                         {% if images %}
                             <div class="form-group">
-                                <label>Foto saat ini (centang untuk menghapus)</label>
+                                <label>Current photos (check to remove)</label>
                                 <div class="existing-images">
                                     {% for img in images %}
                                         <label class="existing-image">
                                             <img src="{{ img.image.url }}" alt="">
-                                            <span><input type="checkbox" name="remove_images" value="{{ img.pk }}"> Hapus</span>
+                                            <span><input type="checkbox" name="remove_images" value="{{ img.pk }}"> Remove</span>
                                         </label>
                                     {% endfor %}
                                 </div>
@@ -43,9 +43,9 @@
                 {% endif %}
 
                 <div class="form-actions">
-                    <a href="{% url 'main:show_experience' %}" class="button button-muted">Batal</a>
+                    <a href="{% url 'main:show_experience' %}" class="button button-muted">Cancel</a>
                     <button type="submit" class="button button-navy">
-                        {% if experience %}Simpan Perubahan{% else %}Simpan{% endif %}
+                        {% if experience %}Save Changes{% else %}Save{% endif %}
                     </button>
                 </div>
             </form>

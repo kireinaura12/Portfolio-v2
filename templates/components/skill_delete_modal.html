@@ -1,0 +1,40 @@
+<div class="skill-delete">
+    <button type="button"
+            popovertarget="delete-skill-{{ skill.id }}"
+            aria-label="Delete {{ skill.name }}"
+            title="Delete skill">&times;</button>
+</div>
+<div id="delete-skill-{{ skill.id }}"
+     class="project-delete-modal"
+     popover="auto"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="delete-skill-title-{{ skill.id }}">
+    <button type="button"
+            class="project-delete-modal__backdrop"
+            popovertarget="delete-skill-{{ skill.id }}"
+            popovertargetaction="hide"
+            aria-label="Close delete confirmation"></button>
+    <div class="project-delete-modal__content">
+        <button type="button"
+                class="project-delete-modal__close"
+                popovertarget="delete-skill-{{ skill.id }}"
+                popovertargetaction="hide"
+                aria-label="Close delete confirmation">&times;</button>
+        <h2 id="delete-skill-title-{{ skill.id }}">Delete Skill?</h2>
+        <p>
+            Are you sure you want to delete
+            <strong>{{ skill.name }}</strong>?
+        </p>
+        <div class="project-delete-modal__actions">
+            <button type="button"
+                    class="button button-muted"
+                    popovertarget="delete-skill-{{ skill.id }}"
+                    popovertargetaction="hide">Cancel</button>
+            <form method="post" action="{% url 'main:delete_skill' skill.id %}">
+                {% csrf_token %}
+                <button type="submit" class="button button-danger">Yes, Delete</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -15,12 +15,12 @@
                                     class="button project-add-button"
                                     popovertarget="add-experience-modal">
                                 <span aria-hidden="true">+</span>
-                                Tambah Experience
+                                Add Experience
                             </button>
                         {% else %}
                             <a href="{% url 'main:create_experience' %}" class="button project-add-button">
                                 <span aria-hidden="true">+</span>
-                                Tambah Experience
+                                Add Experience
                             </a>
                         {% endif %}
                     {% endif %}
@@ -53,14 +53,84 @@
                             {% if user.is_superuser %}
                                 <div class="project-tile__actions">
                                     <div class="project-tile__admin">
-                                        <a href="{% url 'main:update_experience' experience.id %}" class="button project-tile__edit">Edit</a>
+                                        {% if experience.edit_form %}
+                                            <button type="button"
+                                                    class="button project-tile__edit"
+                                                    popovertarget="edit-experience-{{ experience.id }}">Edit</button>
+                                        {% else %}
+                                            <a href="{% url 'main:update_experience' experience.id %}" class="button project-tile__edit">Edit</a>
+                                        {% endif %}
                                         {% include 'components/experience_delete_modal.html' with experience=experience %}
                                     </div>
                                 </div>
                             {% endif %}
                         </article>
+
+                        {% if user.is_superuser and experience.edit_form %}
+                            <div id="edit-experience-{{ experience.id }}"
+                                 class="project-form-modal"
+                                 popover="auto"
+                                 role="dialog"
+                                 aria-modal="true"
+                                 aria-labelledby="edit-experience-modal-title-{{ experience.id }}">
+                                <button type="button"
+                                        class="project-form-modal__backdrop"
+                                        popovertarget="edit-experience-{{ experience.id }}"
+                                        popovertargetaction="hide"
+                                        aria-label="Close form"></button>
+                                <div class="project-form-modal__content">
+                                    <div class="project-form-modal__header">
+                                        <h2 id="edit-experience-modal-title-{{ experience.id }}">Edit Experience</h2>
+                                        <button type="button"
+                                                class="project-form-modal__close"
+                                                popovertarget="edit-experience-{{ experience.id }}"
+                                                popovertargetaction="hide"
+                                                aria-label="Close form">&times;</button>
+                                    </div>
+                                    <form method="post"
+                                          action="{% url 'main:update_experience' experience.id %}"
+                                          enctype="multipart/form-data"
+                                          class="project-form">
+                                        {% csrf_token %}
+                                        {% for field in experience.edit_form %}
+                                            {% if field.name != "remove_images" %}
+                                                <div class="form-group">
+                                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                                    {{ field }}
+                                                    {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+                                                </div>
+                                            {% endif %}
+                                        {% endfor %}
+
+                                        {% with images=experience.images.all %}
+                                            {% if images %}
+                                                <div class="form-group">
+                                                    <label>Current photos (check to remove)</label>
+                                                    <div class="existing-images">
+                                                        {% for img in images %}
+                                                            <label class="existing-image">
+                                                                <img src="{{ img.image.url }}" alt="">
+                                                                <span><input type="checkbox" name="remove_images" value="{{ img.pk }}"> Remove</span>
+                                                            </label>
+                                                        {% endfor %}
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        {% endwith %}
+
+                                        <div class="project-form-modal__actions">
+                                            <button type="button"
+                                                    class="button button-muted"
+                                                    popovertarget="edit-experience-{{ experience.id }}"
+                                                    popovertargetaction="hide">Cancel</button>
+                                            <button type="submit" class="button button-navy">Save Changes</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endif %}
                     {% empty %}
-                        <p class="empty-state">Belum ada pengalaman yang ditambahkan.</p>
+                        <p class="empty-state">No experiences added yet.</p>
                     {% endfor %}
                 </div>
             </div>
@@ -77,15 +147,15 @@
                         class="project-form-modal__backdrop"
                         popovertarget="add-experience-modal"
                         popovertargetaction="hide"
-                        aria-label="Tutup form"></button>
+                        aria-label="Close form"></button>
                 <div class="project-form-modal__content">
                     <div class="project-form-modal__header">
-                        <h2 id="add-experience-modal-title">Tambah Experience Baru</h2>
+                        <h2 id="add-experience-modal-title">Add New Experience</h2>
                         <button type="button"
                                 class="project-form-modal__close"
                                 popovertarget="add-experience-modal"
                                 popovertargetaction="hide"
-                                aria-label="Tutup form">&times;</button>
+                                aria-label="Close form">&times;</button>
                     </div>
                     <form method="post"
                           action="{% url 'main:create_experience' %}"
@@ -105,8 +175,8 @@
                             <button type="button"
                                     class="button button-muted"
                                     popovertarget="add-experience-modal"
-                                    popovertargetaction="hide">Batal</button>
-                            <button type="submit" class="button button-navy">Simpan</button>
+                                    popovertargetaction="hide">Cancel</button>
+                            <button type="submit" class="button button-navy">Save</button>
                         </div>
                     </form>
                 </div>

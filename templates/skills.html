@@ -14,38 +14,96 @@
                                     class="button project-add-button"
                                     popovertarget="add-skill-modal">
                                 <span aria-hidden="true">+</span>
-                                Tambah Skills
+                                Add Skill
                             </button>
                         {% else %}
                             <a href="{% url 'main:create_skill' %}" class="button project-add-button">
                                 <span aria-hidden="true">+</span>
-                                Tambah Skills
+                                Add Skill
                             </a>
                         {% endif %}
-                        <button type="button" id="toggle-delete" class="button button-danger" aria-pressed="false">Hapus Skill</button>
+                        <button type="button" id="toggle-delete" class="button button-danger" aria-pressed="false">Delete Skills</button>
                     </div>
                 </div>
-                <p class="page-intro">Klik sebuah skill untuk mengeditnya. Tekan “Hapus Skill” untuk menampilkan tombol hapus di tiap skill.</p>
+                <p class="page-intro">Click a skill to edit it. Press “Delete Skills” to show the delete button on each skill.</p>
 
                 <div class="skill-grid" id="skill-grid">
                     {% for skill in skills %}
                         <div class="skill-item">
-                            <a href="{% url 'main:update_skill' skill.id %}" class="skill-button" title="Edit {{ skill.name }}">
-                                {% if skill.img_skill %}
-                                    <img src="{{ skill.img_skill.url }}" alt="{{ skill.name }}" class="skill-icon">
-                                {% else %}
-                                    <span class="skill-icon skill-icon--empty" aria-hidden="true"></span>
-                                {% endif %}
-                                <span>{{ skill.name }}</span>
-                            </a>
-                            <form method="post" action="{% url 'main:delete_skill' skill.id %}" class="skill-delete"
-                                  onsubmit="return confirm('Hapus skill ini?');">
-                                {% csrf_token %}
-                                <button type="submit" aria-label="Hapus {{ skill.name }}">&times;</button>
-                            </form>
+                            {% if skill.edit_form %}
+                                <button type="button"
+                                        class="skill-button skill-button--clickable"
+                                        popovertarget="edit-skill-{{ skill.id }}"
+                                        title="Edit {{ skill.name }}">
+                                    {% if skill.img_skill %}
+                                        <img src="{{ skill.img_skill.url }}" alt="{{ skill.name }}" class="skill-icon">
+                                    {% else %}
+                                        <span class="skill-icon skill-icon--empty" aria-hidden="true"></span>
+                                    {% endif %}
+                                    <span>{{ skill.name }}</span>
+                                </button>
+                            {% else %}
+                                <a href="{% url 'main:update_skill' skill.id %}" class="skill-button" title="Edit {{ skill.name }}">
+                                    {% if skill.img_skill %}
+                                        <img src="{{ skill.img_skill.url }}" alt="{{ skill.name }}" class="skill-icon">
+                                    {% else %}
+                                        <span class="skill-icon skill-icon--empty" aria-hidden="true"></span>
+                                    {% endif %}
+                                    <span>{{ skill.name }}</span>
+                                </a>
+                            {% endif %}
+                            {% include 'components/skill_delete_modal.html' with skill=skill %}
                         </div>
+
+                        {% if skill.edit_form %}
+                            <div id="edit-skill-{{ skill.id }}"
+                                 class="project-form-modal"
+                                 popover="auto"
+                                 role="dialog"
+                                 aria-modal="true"
+                                 aria-labelledby="edit-skill-modal-title-{{ skill.id }}">
+                                <button type="button"
+                                        class="project-form-modal__backdrop"
+                                        popovertarget="edit-skill-{{ skill.id }}"
+                                        popovertargetaction="hide"
+                                        aria-label="Close form"></button>
+                                <div class="project-form-modal__content">
+                                    <div class="project-form-modal__header">
+                                        <h2 id="edit-skill-modal-title-{{ skill.id }}">Edit Skill</h2>
+                                        <button type="button"
+                                                class="project-form-modal__close"
+                                                popovertarget="edit-skill-{{ skill.id }}"
+                                                popovertargetaction="hide"
+                                                aria-label="Close form">&times;</button>
+                                    </div>
+                                    <form method="post"
+                                          action="{% url 'main:update_skill' skill.id %}"
+                                          enctype="multipart/form-data"
+                                          class="project-form">
+                                        {% csrf_token %}
+                                        {% for field in skill.edit_form %}
+                                            <div class="form-group">
+                                                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                                {% if field.name == "img_skill" and skill.img_skill %}
+                                                    <img class="form-preview" src="{{ skill.img_skill.url }}" alt="Current logo">
+                                                {% endif %}
+                                                {{ field }}
+                                                {% if field.help_text %}<p class="form-hint">{{ field.help_text }}</p>{% endif %}
+                                            </div>
+                                        {% endfor %}
+                                        <div class="project-form-modal__actions">
+                                            <button type="button"
+                                                    class="button button-muted"
+                                                    popovertarget="edit-skill-{{ skill.id }}"
+                                                    popovertargetaction="hide">Cancel</button>
+                                            <button type="submit" class="button button-navy">Save Changes</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endif %}
                     {% empty %}
-                        <p class="empty-state">Belum ada skill yang ditambahkan.</p>
+                        <p class="empty-state">No skills added yet.</p>
                     {% endfor %}
                 </div>
             </div>
@@ -62,15 +120,15 @@
                         class="project-form-modal__backdrop"
                         popovertarget="add-skill-modal"
                         popovertargetaction="hide"
-                        aria-label="Tutup form"></button>
+                        aria-label="Close form"></button>
                 <div class="project-form-modal__content">
                     <div class="project-form-modal__header">
-                        <h2 id="add-skill-modal-title">Tambah Skills Baru</h2>
+                        <h2 id="add-skill-modal-title">Add New Skill</h2>
                         <button type="button"
                                 class="project-form-modal__close"
                                 popovertarget="add-skill-modal"
                                 popovertargetaction="hide"
-                                aria-label="Tutup form">&times;</button>
+                                aria-label="Close form">&times;</button>
                     </div>
                     <form method="post"
                           action="{% url 'main:create_skill' %}"
@@ -88,8 +146,8 @@
                             <button type="button"
                                     class="button button-muted"
                                     popovertarget="add-skill-modal"
-                                    popovertargetaction="hide">Batal</button>
-                            <button type="submit" class="button button-navy">Simpan</button>
+                                    popovertargetaction="hide">Cancel</button>
+                            <button type="submit" class="button button-navy">Save</button>
                         </div>
                     </form>
                 </div>
@@ -103,7 +161,7 @@
         toggleDelete.addEventListener("click", function () {
             const deleting = skillGrid.classList.toggle("is-deleting");
             toggleDelete.setAttribute("aria-pressed", deleting);
-            toggleDelete.textContent = deleting ? "Selesai" : "Hapus Skill";
+            toggleDelete.textContent = deleting ? "Done" : "Delete Skills";
         });
     </script>
 {% endblock content %}

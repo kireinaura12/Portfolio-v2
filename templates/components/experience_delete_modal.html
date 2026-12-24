@@ -1,9 +1,9 @@
 <button type="button"
         class="button project-tile__delete"
         popovertarget="delete-experience-{{ experience.id }}"
-        aria-label="Hapus {{ experience.title }}"
-        title="Hapus pengalaman">
-    Hapus
+        aria-label="Delete {{ experience.title }}"
+        title="Delete experience">
+    Delete
 </button>
 <div id="delete-experience-{{ experience.id }}"
      class="project-delete-modal"
@@ -15,26 +15,26 @@
             class="project-delete-modal__backdrop"
             popovertarget="delete-experience-{{ experience.id }}"
             popovertargetaction="hide"
-            aria-label="Tutup konfirmasi hapus"></button>
+            aria-label="Close delete confirmation"></button>
     <div class="project-delete-modal__content">
         <button type="button"
                 class="project-delete-modal__close"
                 popovertarget="delete-experience-{{ experience.id }}"
                 popovertargetaction="hide"
-                aria-label="Tutup konfirmasi hapus">&times;</button>
-        <h2 id="delete-experience-title-{{ experience.id }}">Hapus Pengalaman?</h2>
+                aria-label="Close delete confirmation">&times;</button>
+        <h2 id="delete-experience-title-{{ experience.id }}">Delete Experience?</h2>
         <p>
-            Apakah Anda yakin ingin menghapus
+            Are you sure you want to delete
             <strong>{{ experience.title }}</strong>?
         </p>
         <div class="project-delete-modal__actions">
             <button type="button"
                     class="button button-muted"
                     popovertarget="delete-experience-{{ experience.id }}"
-                    popovertargetaction="hide">Batal</button>
+                    popovertargetaction="hide">Cancel</button>
             <form method="post" action="{% url 'main:delete_experience' experience.id %}">
                 {% csrf_token %}
-                <button type="submit" class="button button-danger">Ya, Hapus</button>
+                <button type="submit" class="button button-danger">Yes, Delete</button>
             </form>
         </div>
     </div>

@@ -9,7 +9,7 @@ MAX_IMAGE_MB = 5
 
 def validate_image_size(file):
     if file.size > MAX_IMAGE_MB * 1024 * 1024:
-        raise ValidationError(f"Ukuran gambar maksimal {MAX_IMAGE_MB} MB.")
+        raise ValidationError(f"Maximum image size is {MAX_IMAGE_MB} MB.")
 
 
 class Experience(models.Model):
@@ -26,10 +26,8 @@ class Experience(models.Model):
     title = models.CharField(max_length=255)
     description = models.TextField()
     category = models.CharField(max_length=20, choices=EXPERIENCE_CHOICES, default='full-time')
-    # CATATAN: auto_now_add membuat tanggal mulai = waktu data diinput. Ganti ke
-    # DateField(default=date.today) kalau ingin bisa diisi manual.
-    started_at = models.DateTimeField(auto_now_add=True)
-    ended_at = models.DateTimeField(blank=True, null=True)
+    started_at = models.DateField(default=date.today)
+    ended_at = models.DateField(blank=True, null=True)
 
     def __str__(self):
         return self.title
@@ -40,7 +38,7 @@ class Experience(models.Model):
 
 
 class ExperienceImage(models.Model):
-    """Satu experience bisa punya banyak foto (ditampilkan sebagai carousel)."""
+    """An experience entry can have multiple photos displayed as a carousel."""
     experience = models.ForeignKey(Experience, related_name="images", on_delete=models.CASCADE)
     image = models.ImageField(upload_to="experience/", validators=[validate_image_size])
 
@@ -49,23 +47,6 @@ class ExperienceImage(models.Model):
 
     def __str__(self):
         return f"{self.experience.title} ({self.pk})"
-
-
-class Projects(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    title = models.CharField(max_length=255)
-    description = models.TextField()
-    tech_stack = models.CharField(max_length=255)  # ditampilkan sebagai chip "tools"
-    project_url = models.URLField(blank=True)
-    project_image = models.ImageField(upload_to="projects/", blank=True, validators=[validate_image_size])
-    project_date = models.DateField(default=date.today)
-
-    def __str__(self):
-        return self.title
-
-    @property
-    def tools_list(self):
-        return [t.strip() for t in self.tech_stack.split(",") if t.strip()]
 
 
 class Skill(models.Model):
@@ -81,8 +62,44 @@ class Skill(models.Model):
         return self.name
 
 
+class Projects(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=255)
+    description = models.TextField()
+    skills = models.ManyToManyField(Skill, blank=True, related_name="projects")
+    tech_stack = models.CharField(max_length=255, blank=True)  # legacy fallback / synced from skills
+    project_url = models.URLField(blank=True)
+    project_image = models.ImageField(upload_to="projects/", blank=True, validators=[validate_image_size])
+    project_date = models.DateField(default=date.today)
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def tools_list(self):
+        """Returns linked Skill names plus any legacy tech_stack values (deduplicated)."""
+        tools = []
+        seen = set()
+
+        for skill in self.skills.all():
+            key = skill.name.strip().lower()
+            if key and key not in seen:
+                seen.add(key)
+                tools.append(skill.name.strip())
+
+        if self.tech_stack:
+            for item in self.tech_stack.split(","):
+                name = item.strip()
+                key = name.lower()
+                if name and key not in seen:
+                    seen.add(key)
+                    tools.append(name)
+
+        return tools
+
+
 class Education(models.Model):
-    """Dikelola lewat Django admin (ADMIN_PATH). end_year kosong = masih berlangsung."""
+    """Managed via Django admin (ADMIN_PATH). Leave end_year empty if ongoing."""
     institution = models.CharField(max_length=255)
     major = models.CharField(max_length=255, blank=True)
     start_year = models.PositiveSmallIntegerField()
@@ -112,7 +129,7 @@ class EducationImage(models.Model):
 
 
 class SiteSetting(models.Model):
-    """Hanya satu baris (pk=1). Menyimpan link CV yang bisa diubah dari admin mode."""
+    """Singleton row (pk=1) storing the CV link editable in admin mode."""
     cv_url = models.URLField(blank=True, max_length=500)
 
     @classmethod

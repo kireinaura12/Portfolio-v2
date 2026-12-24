@@ -762,7 +762,13 @@ h1, h2, h3, h4, .brand {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-a.skill-button:hover {
+button.skill-button--clickable {
+    border: 0;
+    cursor: pointer;
+}
+
+a.skill-button:hover,
+button.skill-button--clickable:hover {
     transform: translateY(-2px);
     box-shadow: 0 5px 12px rgba(0, 0, 0, 0.25);
 }
@@ -969,11 +975,8 @@ a.skill-button:hover {
     gap: 0.6rem;
 }
 
-.project-tile__admin > * {
+.project-tile__admin > .button {
     flex: 1;
-}
-
-.project-tile__admin .button {
     width: 100%;
     text-align: center;
     font-size: 0.98rem;
@@ -1226,8 +1229,7 @@ a.skill-button:hover {
 }
 
 .form-actions,
-.project-form-modal__actions,
-.project-delete-modal__actions {
+.project-form-modal__actions {
     display: flex;
     justify-content: flex-end;
     align-items: center;
@@ -1236,10 +1238,30 @@ a.skill-button:hover {
 }
 
 .form-actions .button,
-.project-form-modal__actions .button,
-.project-delete-modal__actions .button {
+.project-form-modal__actions .button {
     min-width: 112px;
     padding: 0.6rem 1.4rem;
+    white-space: nowrap;
+}
+
+.project-delete-modal__actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+}
+
+.project-delete-modal__actions form {
+    display: flex;
+    width: 100%;
+    margin: 0;
+}
+
+.project-delete-modal__actions .button {
+    width: 100%;
+    min-width: 0;
+    padding: 0.6rem 1.25rem;
+    white-space: nowrap;
 }
 
 /* ---------- Popover Modals (Add & Delete) ---------- */
@@ -1287,12 +1309,19 @@ a.skill-button:hover {
     width: min(100%, 560px);
     max-height: calc(100vh - 2.5rem);
     overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     padding: 2rem;
     background: var(--accent);
     border: 0;
     border-radius: 28px 28px 0 28px;
     color: var(--background);
     box-shadow: 0 1.25rem 3rem rgba(0, 0, 0, 0.45);
+}
+
+.project-form-modal__content::-webkit-scrollbar,
+.project-delete-modal__content::-webkit-scrollbar {
+    display: none;
 }
 
 .project-delete-modal__content {
@@ -1509,12 +1538,14 @@ a.skill-button:hover {
     .form-actions,
     .project-form-modal__actions,
     .project-delete-modal__actions {
+        display: flex;
         flex-direction: column-reverse;
     }
 
     .form-actions .button,
     .project-form-modal__actions .button,
-    .project-delete-modal__actions .button {
+    .project-delete-modal__actions .button,
+    .project-delete-modal__actions form {
         width: 100%;
     }
 

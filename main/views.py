@@ -19,15 +19,15 @@ NAME = "Kireina Naura Alifa"
 
 
 # ---------------------------------------------------------------------------
-# Akses superuser
+# Superuser access
 # ---------------------------------------------------------------------------
 def is_owner(user):
     return user.is_authenticated and user.is_superuser
 
 
 def superuser_required(view_func):
-    """Non-superuser mendapat 404 (bukan redirect ke login), supaya URL login
-    tersembunyi tidak bocor lewat redirect."""
+    """Returns 404 to non-superusers instead of redirecting to login, so the
+    private login URL is never leaked through a redirect."""
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
         if not is_owner(request.user):
@@ -37,7 +37,7 @@ def superuser_required(view_func):
 
 
 # ---------------------------------------------------------------------------
-# Halaman publik
+# Public pages
 # ---------------------------------------------------------------------------
 def show_main(request):
     context = {
@@ -46,11 +46,11 @@ def show_main(request):
             "Hi! I'm a second-year student with a growing interest in Product Management "
             "and Data Science. I actively explore other areas of computer science through "
             "bootcamps, and enjoy collaborating on team-based projects that sharpen my "
-            "problem solving and adaptability skills"
+            "problem solving and adaptability skills."
         ),
         "educations": Education.objects.prefetch_related("images"),
         "preview_experiences": Experience.objects.prefetch_related("images").order_by("-started_at")[:3],
-        "preview_projects": Projects.objects.order_by("-project_date")[:3],
+        "preview_projects": Projects.objects.prefetch_related("skills").order_by("-project_date")[:3],
         "skill_list": Skill.objects.all(),
         "cv_url": SiteSetting.load().cv_url,
     }
@@ -58,22 +58,28 @@ def show_main(request):
 
 
 def show_projects(request):
+    projects = list(Projects.objects.prefetch_related("skills").order_by("-project_date", "title"))
     context = {
         "name": NAME,
-        "projects": Projects.objects.order_by("-project_date", "title"),
+        "projects": projects,
     }
     if is_owner(request.user):
-        context["add_form"] = ProjectForm()
+        context["add_form"] = ProjectForm(auto_id="add_project_%s")
+        for project in projects:
+            project.edit_form = ProjectForm(instance=project, auto_id=f"edit_project_{project.pk}_%s")
     return render(request, "projects.html", context)
 
 
 def show_experience(request):
+    experiences = list(Experience.objects.prefetch_related("images").order_by("-started_at"))
     context = {
         "name": NAME,
-        "experiences": Experience.objects.prefetch_related("images").order_by("-started_at"),
+        "experiences": experiences,
     }
     if is_owner(request.user):
-        context["add_form"] = ExperienceForm()
+        context["add_form"] = ExperienceForm(auto_id="add_experience_%s")
+        for experience in experiences:
+            experience.edit_form = ExperienceForm(instance=experience, auto_id=f"edit_experience_{experience.pk}_%s")
     return render(request, "experience.html", context)
 
 
@@ -85,7 +91,7 @@ def create_project(request):
     form = ProjectForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Proyek baru berhasil ditambahkan!")
+        messages.success(request, "New project added successfully!")
         return redirect("main:show_projects")
     return render(request, "projects_form.html", {"name": NAME, "form": form})
 
@@ -96,7 +102,7 @@ def update_project(request, project_id):
     form = ProjectForm(request.POST or None, request.FILES or None, instance=project)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Proyek berhasil diperbarui!")
+        messages.success(request, "Project updated successfully!")
         return redirect("main:show_projects")
     return render(request, "projects_form.html", {"name": NAME, "form": form, "project": project})
 
@@ -105,7 +111,7 @@ def update_project(request, project_id):
 @require_POST
 def delete_project(request, project_id):
     get_object_or_404(Projects, pk=project_id).delete()
-    messages.success(request, "Project berhasil dihapus!")
+    messages.success(request, "Project deleted successfully!")
     return redirect("main:show_projects")
 
 
@@ -117,7 +123,7 @@ def create_experience(request):
     form = ExperienceForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Pengalaman baru berhasil ditambahkan!")
+        messages.success(request, "New experience added successfully!")
         return redirect("main:show_experience")
     return render(request, "experience_form.html", {"name": NAME, "form": form})
 
@@ -128,7 +134,7 @@ def update_experience(request, experience_id):
     form = ExperienceForm(request.POST or None, request.FILES or None, instance=experience)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Pengalaman berhasil diperbarui!")
+        messages.success(request, "Experience updated successfully!")
         return redirect("main:show_experience")
     return render(request, "experience_form.html", {"name": NAME, "form": form, "experience": experience})
 
@@ -137,19 +143,22 @@ def update_experience(request, experience_id):
 @require_POST
 def delete_experience(request, experience_id):
     get_object_or_404(Experience, pk=experience_id).delete()
-    messages.success(request, "Pengalaman berhasil dihapus!")
+    messages.success(request, "Experience deleted successfully!")
     return redirect("main:show_experience")
 
 
 # ---------------------------------------------------------------------------
-# Admin mode: Skills (halaman khusus superuser; pengunjung melihat skill di Profile)
+# Admin mode: Skills (superuser only; visitors see skills on Profile)
 # ---------------------------------------------------------------------------
 @superuser_required
 def show_skills(request):
+    skills = list(Skill.objects.all())
+    for skill in skills:
+        skill.edit_form = SkillForm(instance=skill, auto_id=f"edit_skill_{skill.pk}_%s")
     context = {
         "name": NAME,
-        "skills": Skill.objects.all(),
-        "add_form": SkillForm(),
+        "skills": skills,
+        "add_form": SkillForm(auto_id="add_skill_%s"),
     }
     return render(request, "skills.html", context)
 
@@ -159,7 +168,7 @@ def create_skill(request):
     form = SkillForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Skill baru berhasil ditambahkan!")
+        messages.success(request, "New skill added successfully!")
         return redirect("main:show_skills")
     return render(request, "skills_form.html", {"name": NAME, "form": form})
 
@@ -170,7 +179,7 @@ def update_skill(request, skill_id):
     form = SkillForm(request.POST or None, request.FILES or None, instance=skill)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Skill berhasil diperbarui!")
+        messages.success(request, "Skill updated successfully!")
         return redirect("main:show_skills")
     return render(request, "skills_form.html", {"name": NAME, "form": form, "skill": skill})
 
@@ -179,25 +188,25 @@ def update_skill(request, skill_id):
 @require_POST
 def delete_skill(request, skill_id):
     get_object_or_404(Skill, pk=skill_id).delete()
-    messages.success(request, "Skill berhasil dihapus!")
+    messages.success(request, "Skill deleted successfully!")
     return redirect("main:show_skills")
 
 
 # ---------------------------------------------------------------------------
-# Admin mode: Link CV
+# Admin mode: CV Link
 # ---------------------------------------------------------------------------
 @superuser_required
 def update_cv(request):
     form = SiteSettingForm(request.POST or None, instance=SiteSetting.load())
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Link CV berhasil diperbarui!")
+        messages.success(request, "CV link updated successfully!")
         return redirect("main:show_main")
     return render(request, "cv_form.html", {"name": NAME, "form": form})
 
 
 # ---------------------------------------------------------------------------
-# Auth (tanpa register; login hanya untuk superuser di path rahasia)
+# Auth (no registration; superuser login only at private path)
 # ---------------------------------------------------------------------------
 def login_user(request):
     if is_owner(request.user):

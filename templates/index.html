@@ -13,9 +13,13 @@
             </div>
         </section>
 
-        {% include 'components/divider.html' with label='About me' %}
+        <div class="divider">
+            <div class="container">
+                <h2 class="divider__title">About Me</h2>
+            </div>
+        </div>
 
-        <!-- PROFILE SECTION: foto di kiri, teks di kanan -->
+        <!-- PROFILE SECTION: photo on left, text on right -->
         <section class="profile" id="aboutme">
             <div class="container profile-grid">
                 <div class="profile-photo">
@@ -46,7 +50,7 @@
                     <h2 class="background-heading">Education</h2>
                     {% if user.is_superuser %}
                         <a href="{% url 'admin:main_education_changelist' %}" class="button project-add-button">
-                            Kelola Education &amp; Foto
+                            Manage Education &amp; Photos
                         </a>
                     {% endif %}
                 </div>
@@ -71,7 +75,7 @@
                                     {% else %}
                                         <div class="education-card-body education-card-body--empty">
                                             {% if user.is_superuser %}
-                                                <span>Tambahkan foto lewat Kelola Education</span>
+                                                <span>Add photos via Manage Education</span>
                                             {% endif %}
                                         </div>
                                     {% endif %}
@@ -79,13 +83,17 @@
                             </div>
                         </div>
                     {% empty %}
-                        <p class="empty-state">Belum ada data pendidikan.</p>
+                        <p class="empty-state">No education entries added yet.</p>
                     {% endfor %}
                 </div>
             </div>
         </section>
 
-        {% include 'components/divider.html' with label='Experience' %}
+        <div class="divider">
+            <div class="container">
+                <h2 class="divider__title">Experience</h2>
+            </div>
+        </div>
 
         <!-- EXPERIENCE PREVIEW -->
         <section class="preview-section" id="experience">
@@ -113,7 +121,7 @@
                                 {% endwith %}
                             </article>
                         {% empty %}
-                            <p class="empty-state">Belum ada pengalaman yang ditambahkan.</p>
+                            <p class="empty-state">No experiences added yet.</p>
                         {% endfor %}
                     </div>
                 </div>
@@ -124,7 +132,11 @@
             </div>
         </section>
 
-        {% include 'components/divider.html' with label='Projects' %}
+        <div class="divider">
+            <div class="container">
+                <h2 class="divider__title">Projects</h2>
+            </div>
+        </div>
 
         <!-- PROJECTS PREVIEW -->
         <section class="preview-section" id="projects">
@@ -147,7 +159,7 @@
                                 </div>
                             </article>
                         {% empty %}
-                            <p class="empty-state">Belum ada proyek yang ditambahkan.</p>
+                            <p class="empty-state">No projects added yet.</p>
                         {% endfor %}
                     </div>
                 </div>
@@ -158,9 +170,13 @@
             </div>
         </section>
 
-        {% include 'components/divider.html' with label='Skill' %}
+        <div class="divider">
+            <div class="container">
+                <h2 class="divider__title">Skills</h2>
+            </div>
+        </div>
 
-        <!-- SKILLS (tampilan pengunjung; pengelolaan ada di halaman Skills admin) -->
+        <!-- SKILLS (public display; management is on the superuser Skills page) -->
         <section class="skills" id="skills">
             <div class="container">
                 <p class="section-intro">Tools, languages, and technologies I use to build and explore ideas.</p>
@@ -176,7 +192,7 @@
                             <span>{{ skill.name }}</span>
                         </div>
                     {% empty %}
-                        <p class="empty-state">Belum ada skill yang ditambahkan.</p>
+                        <p class="empty-state">No skills added yet.</p>
                     {% endfor %}
                 </div>
             </div>
