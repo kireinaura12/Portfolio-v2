@@ -164,3 +164,59 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 WHITENOISE_USE_FINDERS = True
+
+# Media storage (local filesystem in dev; S3-compatible storage in production)
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
+if PRODUCTION:
+    s3_endpoint = os.getenv("AWS_ENDPOINT_URL_S3", "").strip()
+    s3_access_key = os.getenv("AWS_ACCESS_KEY_ID", "").strip()
+    s3_secret_key = os.getenv("AWS_SECRET_ACCESS_KEY", "").strip()
+    s3_region = os.getenv("AWS_REGION", "").strip() or None
+    s3_bucket = os.getenv("S3_BUCKET", "").strip()
+    s3_custom_domain = os.getenv("AWS_S3_CUSTOM_DOMAIN", "").strip().removeprefix("https://").removeprefix("http://").rstrip("/")
+
+    if s3_bucket and s3_access_key and s3_secret_key:
+        INSTALLED_APPS.append("storages")
+
+        s3_options = {
+            "bucket_name": s3_bucket,
+            "access_key": s3_access_key,
+            "secret_key": s3_secret_key,
+            "region_name": s3_region,
+            "endpoint_url": s3_endpoint or None,
+            "default_acl": None,
+            "file_overwrite": False,
+            "signature_version": "s3v4",
+            "addressing_style": "path" if s3_endpoint else "virtual",
+        }
+
+        # Auto-derive Supabase public object URL domain so <img> tags work without expiring signatures
+        parsed_endpoint = urlparse(s3_endpoint) if s3_endpoint else None
+        endpoint_host = (parsed_endpoint.hostname or "") if parsed_endpoint else ""
+
+        if s3_custom_domain:
+            s3_options["custom_domain"] = s3_custom_domain
+            s3_options["querystring_auth"] = False
+            MEDIA_URL = f"https://{s3_custom_domain}/"
+        elif endpoint_host.endswith(".supabase.co"):
+            project_ref = endpoint_host.removesuffix(".storage.supabase.co").removesuffix(".supabase.co")
+            supabase_public_domain = f"{project_ref}.supabase.co/storage/v1/object/public/{s3_bucket}"
+            s3_options["custom_domain"] = supabase_public_domain
+            s3_options["querystring_auth"] = False
+            MEDIA_URL = f"https://{supabase_public_domain}/"
+        else:
+            # Generic S3 / R2 / Tigris without a custom public domain: use signed URLs so images still render
+            s3_options["querystring_auth"] = True
+
+        STORAGES["default"] = {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": s3_options,
+        }
