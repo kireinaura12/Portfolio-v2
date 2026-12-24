@@ -1,11 +1,16 @@
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 import os
 from dotenv import load_dotenv
 
 # Load environment variables from .env file
 load_dotenv()
 
+# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Quick-start development settings - unsuitable for production
+# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 SECRET_KEY = os.environ["SECRET_KEY"]
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
@@ -56,7 +61,7 @@ ROOT_URLCONF = 'portofolio.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],  # memberitahu django folder tambahan mencari berkas .html yg dipanggil lewat render
+        'DIRS': [BASE_DIR / 'templates'],  # additional template directory searched by render()
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -74,24 +79,52 @@ WSGI_APPLICATION = 'portofolio.wsgi.application'
 
 # Database configuration
 if PRODUCTION:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': os.getenv('DB_NAME'),
-            'USER': os.getenv('DB_USER'),
-            'PASSWORD': os.getenv('DB_PASSWORD'),
-            'HOST': os.getenv('DB_HOST'),
-            'PORT': os.getenv('DB_PORT'),
-            'OPTIONS': {
-                'options': f"-c search_path={os.getenv('SCHEMA', 'public')}"
+    database_url = os.getenv("DATABASE_URL", "").strip()
+    schema = os.getenv("SCHEMA", "public").strip()
+
+    if database_url:
+        parsed_db = urlparse(database_url)
+        query = parse_qs(parsed_db.query)
+        db_options = {
+            "sslmode": query.get("sslmode", ["require"])[0],
+        }
+        # Only pass search_path when using a custom schema (Neon poolers reject startup options for public)
+        if schema and schema != "public":
+            db_options["options"] = f"-c search_path={schema}"
+
+        DATABASES = {
+            "default": {
+                "ENGINE": "django.db.backends.postgresql",
+                "NAME": parsed_db.path.lstrip("/"),
+                "USER": unquote(parsed_db.username or ""),
+                "PASSWORD": unquote(parsed_db.password or ""),
+                "HOST": parsed_db.hostname or "",
+                "PORT": str(parsed_db.port or 5432),
+                "CONN_MAX_AGE": 0,
+                "OPTIONS": db_options,
             }
         }
-    }
+    else:
+        db_options = {}
+        if schema and schema != "public":
+            db_options["options"] = f"-c search_path={schema}"
+        DATABASES = {
+            "default": {
+                "ENGINE": "django.db.backends.postgresql",
+                "NAME": os.getenv("DB_NAME"),
+                "USER": os.getenv("DB_USER"),
+                "PASSWORD": os.getenv("DB_PASSWORD"),
+                "HOST": os.getenv("DB_HOST"),
+                "PORT": os.getenv("DB_PORT", "5432"),
+                "CONN_MAX_AGE": 0,
+                "OPTIONS": db_options,
+            }
+        }
 else:
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
         }
     }
 
